@@ -71,10 +71,8 @@ async def callback(topic, msg, retained, qos):
     global connect
 
     log.debug(f"received: {topic}: {msg}")
-    topic = str(topic)
-    topic = topic[2:-1]
-    msg = str(msg)
-    msg = msg[2:-1]
+    topic = topic.decode(errors="replace")
+    msg = msg.decode(errors="replace")
     # Command received from broker
     if topic.startswith(SET_PREFIX):
         topic = topic[len(SET_PREFIX):]

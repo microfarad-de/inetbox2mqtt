@@ -14,7 +14,7 @@
 # Same approach for the raw PID 0xD8. This corresponds to a PID 0x18
 # This module has been optimised for high performance.
 
-from tools import calculate_checksum, PIN_MAP
+from tools import PIN_MAP
 import inetboxapp
 import logging
 import time
@@ -82,18 +82,6 @@ class Lin:
 
     def response_waiting(self):
         return len(self.ts_response_buffer)
-
-
-    def _send_answer_str(self, data_str):
-        self._send_answer(self, serial, bytes.fromhex(data_str.replace(" ","")))
-
-
-    def _send_answer_w_cs_calc(self, databytes, pid_for_checksum=None):
-        if not pid_for_checksum:
-            cs = calculate_checksum(databytes)
-        else:
-            cs = calculate_checksum(bytes([pid_for_checksum]) + databytes)
-        self.send_answer(self, serial, databytes.extend([cs]))
 
 
     def _send_answer(self, databytes):
