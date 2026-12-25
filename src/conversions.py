@@ -28,6 +28,25 @@ def decimal_to_temp_code(decimal) -> int:
 def string_to_temp_code(string):
     return decimal_to_temp_code(float(string))
 
+# same as above, but only accept the values supported by the heater or aircon
+def string_to_room_temp_code(string):
+    temp = float(string)
+    if temp != 0 and not (5 <= temp <= 30):
+        raise ValueError(f"Invalid room temperature: {string} (allowed: 0, 5-30)")
+    return decimal_to_temp_code(temp)
+
+def string_to_water_temp_code(string):
+    temp = float(string)
+    if temp not in (0, 40, 60, 200):
+        raise ValueError(f"Invalid water temperature: {string} (allowed: 0, 40, 60, 200)")
+    return decimal_to_temp_code(temp)
+
+def string_to_aircon_temp_code(string):
+    temp = float(string)
+    if not (20 <= temp <= 30):
+        raise ValueError(f"Invalid aircon temperature: {string} (allowed: 20-30)")
+    return decimal_to_temp_code(temp)
+
 # error status is 1 if a warning exists, rest of values unknown yet
 def operating_status_to_string(operating_status):
     if operating_status == 0:

@@ -220,11 +220,11 @@ class InetboxApp:
         "alive": (str, None,),
         "target_temp_room": (
             cnv.temp_code_to_string,
-            cnv.string_to_temp_code,
+            cnv.string_to_room_temp_code,
         ),
         "target_temp_aircon": (
             cnv.temp_code_to_string,
-            cnv.string_to_temp_code,
+            cnv.string_to_aircon_temp_code,
         ),
         "aircon_operating_mode": (
             cnv.aircon_operating_mode_to_string,
@@ -240,7 +240,7 @@ class InetboxApp:
         ),
         "target_temp_water": (
             cnv.temp_code_to_string,
-            cnv.string_to_temp_code,
+            cnv.string_to_water_temp_code,
         ),
         "el_power_level": (
             cnv.el_power_code_to_string,
@@ -635,8 +635,8 @@ class InetboxApp:
     def set_status(self, key, value):
         if key not in self.STATUS_CONVERSION_FUNCTIONS:
             raise Exception(f"Conversion function not defined - this key {key} isn't defined?")
-        if self.STATUS_CONVERSION_FUNCTIONS[key] is None:
-            raise Exception(f"Conversion function not defined - this key {key} isn't writeable?")
+        if self.STATUS_CONVERSION_FUNCTIONS[key][1] is None:
+            raise Exception("this key is read-only")
 #        log.info(f"Setting {key} to {value}")
         log.debug(f"set_status: {key}:{value}")
         old_data = self.status[key][0]

@@ -81,9 +81,9 @@ async def callback(topic, msg, retained, qos):
             try:
                 lin.app.set_status(topic, msg)
             except Exception as e:
-                log.debug(Exception(e))
+                log.error(f"Command failed: {topic}={msg!r}: {e}")
         else:
-            log.debug("key is unknown")
+            log.error(f"Command failed: {topic}={msg!r}: unknown key")
 
 
 # Initialze the subscripted topics
