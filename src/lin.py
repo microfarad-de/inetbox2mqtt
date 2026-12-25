@@ -17,6 +17,7 @@
 from tools import calculate_checksum, PIN_MAP
 import inetboxapp
 import logging
+import time
 import asyncio
 
 log = logging.getLogger(__name__)
@@ -173,7 +174,7 @@ class Lin:
 #         self.prepare_tl_response(bytes.fromhex("03 25 00 00 00 00 00 00 d7".replace(" ","")))
 #         self.prepare_tl_response(bytes.fromhex("03 26 00 00 00 00 00 00 d6".replace(" ","")))
 
-        if self.app.upload_buffer:
+        if self.app.upload_buffer and self.app.heater_ready():
             log.debug("heater_status to be generated")
             self.cmd_buf = self.app._get_status_buffer_for_writing()
             self.stop_async = True
@@ -285,7 +286,8 @@ class Lin:
             self.pin_map.set_led("lin_led", True)
             log.debug(f"in1 < {line.hex(' ')}")
             s = False
-            if not(self.app.upload_wait): s = (self.app.upload_buffer or self.app.upload02_buffer)
+            if self.app.first_poll is None: self.app.first_poll = time.monotonic()
+            if not(self.app.upload_wait): s = self.app.upload_ready()
             if s:
                 self.app.upload_wait = 4
                 self.stop_async = True

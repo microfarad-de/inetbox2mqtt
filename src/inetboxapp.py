@@ -7,6 +7,7 @@
 from tools import calculate_checksum
 import conversions as cnv
 import logging
+import time
 
 log = logging.getLogger(__name__)
 
@@ -292,10 +293,19 @@ class InetboxApp:
 
     display_status = {}
 
-    # Status keys which have been received from the CP Plus, all others contain default values
-    received = set()
+    # Last values received from the CP Plus: {key: value}, all other keys contain default values
+    received = {}
 
-    def __init__(self, debug, reflect = True):
+    # Commands which have not been completely sent to the CP Plus: {key: value}
+    pending = {}
+
+    # The CP Plus only accepts all heater settings at once. Thus, wait for the first status report before
+    # sending a command, otherwise the default values would overwrite the other settings.
+    # Send it anyway after this time in seconds, since there might be no report if the heater is off.
+    FIRST_REPORT_TIMEOUT = 120
+    first_poll = None  # Time of the first request received from the CP Plus
+
+    def __init__(self, debug, reflect = False):
         # when requested, set logger to debug level
         if debug:
             log.setLevel(logging.DEBUG)
@@ -415,8 +425,42 @@ class InetboxApp:
                     parsed_status_buffer[status_key] = [int.from_bytes(status_buffer[val_a:val],"little"), True, False]
 
         self.status.update(parsed_status_buffer)
-        self.received.update(parsed_status_buffer.keys())
+        self.received.update({key: item[0] for key, item in parsed_status_buffer.items()})
+
+        # Don't let a report overwrite a command which has not been sent yet
+        for key in list(self.pending):
+            if key in parsed_status_buffer:
+                if parsed_status_buffer[key][0] == self.pending[key]:
+                    del self.pending[key]
+                else:
+                    self.status[key] = [self.pending[key], False, True]
         log.debug(f"Update: {parsed_status_buffer}")
+
+
+    # Check if the current value has been reported by the CP Plus
+    def confirmed(self, key):
+        return key in self.received and self.received[key] == self.status[key][0]
+
+
+    # Check if there are commands ready to be sent to the CP Plus
+    def upload_ready(self):
+        if self.upload02_buffer:
+            return True
+        return bool(self.upload_buffer) and self.heater_ready()
+
+
+    # Check if the heater settings are known, see FIRST_REPORT_TIMEOUT
+    def heater_ready(self):
+        if "heating_mode" in self.received:
+            return True
+        return self.first_poll is not None and time.monotonic() - self.first_poll > self.FIRST_REPORT_TIMEOUT
+
+
+    # Commands are sent multiple times, they are no longer pending after the last time
+    def _clear_pending(self, header, remaining):
+        if remaining <= 1:
+            for item in self.STATUS_BUFFER_TYPES[header].values():
+                self.pending.pop(item[2], None)
 
 
     def _get_status_buffer_for_writing(self):
@@ -479,6 +523,7 @@ class InetboxApp:
             return None
 
 #        self.upload_buffer = True
+        self._clear_pending(self.STATUS_BUFFER_HEADER_WRITE_STATUS, self.upload_buffer)
 
         send_buffer = self.STATUS_BUFFER_PREAMBLE + self.STATUS_BUFFER_HEADER_WRITE_STATUS + binary_buffer_contents
 
@@ -557,6 +602,8 @@ class InetboxApp:
             log.debug(f"KeyError in status_buffer1 for writing")
             self.upload02_buffer = 0
 
+        self._clear_pending(self.STATUS_BUFFER_HEADER_WRITE_02_STATUS, self.upload02_buffer)
+
         send_buffer = self.STATUS_BUFFER_PREAMBLE + self.STATUS_BUFFER_HEADER_WRITE_02_STATUS + binary_buffer_contents
 
         s = [
@@ -599,8 +646,11 @@ class InetboxApp:
         self.status[key] = [self.STATUS_CONVERSION_FUNCTIONS[key][1](value), self.reflect, old_flg]
 #        self.status[key] = [self.STATUS_CONVERSION_FUNCTIONS[key][1](value), True, old_flg]
         if not(old_flg):
-            if self.status[key][0] != old_data:
+            if self.status[key][0] != old_data or not self.confirmed(key):
                 self.status[key][2] = True
+            else:
+                # Already set according to the CP Plus, publish it as a confirmation
+                self.status[key][1] = True
 #        self.upload_buffer = True
         log.debug(f"Status elements: {self.status}")
 # check for heater-items
@@ -609,14 +659,20 @@ class InetboxApp:
             map_key += [self.STATUS_BUFFER_TYPES[self.STATUS_BUFFER_HEADER_WRITE_STATUS][k][2]]
         if key in map_key:
             log.debug(f"heater: {key}:{self.status[key]}")
-            if self.status[key][2]: self.upload_buffer = 2
+            if self.status[key][2]:
+                self.upload_buffer = 2
+                self.pending[key] = self.status[key][0]
+                if not self.heater_ready():
+                    log.info(f"Waiting for the first status report before sending {key}")
 # check for aircon-items
         map_key = []
         for k in self.STATUS_BUFFER_TYPES[self.STATUS_BUFFER_HEADER_WRITE_02_STATUS]:
             map_key += [self.STATUS_BUFFER_TYPES[self.STATUS_BUFFER_HEADER_WRITE_02_STATUS][k][2]]
         if key in map_key:
             log.debug(f"aircon: {key}:{self.status[key]}")
-            if self.status[key][2]: self.upload02_buffer = 2
+            if self.status[key][2]:
+                self.upload02_buffer = 2
+                self.pending[key] = self.status[key][0]
         self.upload_wait = 3 # wait for 3 "fe"-cycles to collect commands
         log.debug(f"upload_buffer: {self.upload_buffer}")
         log.debug(f"upload02_buffer: {self.upload02_buffer}")
