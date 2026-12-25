@@ -138,6 +138,14 @@ This script will perform the following actions:
 
 3. Apply any required Venus OS system file patches.
 
+4. Add a call to itself to `/data/rcS.local`, which Venus OS executes upon every boot. The file is created if it doesn't exist.
+
+A Venus OS firmware update replaces the root file system and thus removes the above changes, while the contents of `/data` are preserved.
+Calling the script upon every boot restores them automatically. It only changes what is missing, so it is safe to run it repeatedly.
+The output of the last boot is written to `/data/log/inetbox2mqtt-install.log`, which is empty if there was nothing to restore.
+
+> **Note:** Packages installed with `opkg` are not restored and must be installed again manually following a firmware update.
+
 This script has been tested with Venus OS version 3.67.
 
 ## Bring-Up
