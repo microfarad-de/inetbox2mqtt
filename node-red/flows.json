@@ -311,6 +311,39 @@
         "color": "#DDAA99"
     },
     {
+        "id": "0f5455e169b7d64a",
+        "type": "subflow",
+        "name": "CheckValid",
+        "info": "",
+        "category": "",
+        "in": [
+            {
+                "x": 240,
+                "y": 220,
+                "wires": [
+                    {
+                        "id": "c9b5edfae0974db6"
+                    }
+                ]
+            }
+        ],
+        "out": [
+            {
+                "x": 620,
+                "y": 220,
+                "wires": [
+                    {
+                        "id": "c9b5edfae0974db6",
+                        "port": 0
+                    }
+                ]
+            }
+        ],
+        "env": [],
+        "meta": {},
+        "color": "#DDAA99"
+    },
+    {
         "id": "1bca7697946c1d3f",
         "type": "subflow",
         "name": "Quality",
@@ -1217,6 +1250,24 @@
         "z": "35877746e13a44de",
         "name": "AppendUnit",
         "func": "\nif (msg.payload === \"--\") {\n    return msg;\n}\n\nlet unit = env.get('unit');\n\nmsg.payload = msg.payload + unit;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c9b5edfae0974db6",
+        "type": "function",
+        "z": "0f5455e169b7d64a",
+        "name": "CheckValid",
+        "func": "\n// Avoid displaying a value while the sensor is disconnected\nif (msg.payload === null || msg.payload === undefined) {\n    msg.payload = \"--\";\n}\n\nreturn msg;\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -4441,7 +4492,7 @@
         "type": "ui-text",
         "z": "2561d49b29c858c7",
         "group": "f38228eceb5426aa",
-        "order": 2,
+        "order": 4,
         "width": 0,
         "height": 0,
         "name": "",
@@ -4691,7 +4742,7 @@
         "type": "ui-text",
         "z": "2561d49b29c858c7",
         "group": "f38228eceb5426aa",
-        "order": 3,
+        "order": 5,
         "width": 0,
         "height": 0,
         "name": "",
@@ -4748,7 +4799,7 @@
         "type": "ui-text",
         "z": "2561d49b29c858c7",
         "group": "f38228eceb5426aa",
-        "order": 4,
+        "order": 6,
         "width": 0,
         "height": 0,
         "name": "",
@@ -4785,7 +4836,7 @@
         "type": "ui-text",
         "z": "2561d49b29c858c7",
         "group": "f38228eceb5426aa",
-        "order": 6,
+        "order": 8,
         "width": 0,
         "height": 0,
         "name": "",
@@ -4822,7 +4873,7 @@
         "type": "ui-text",
         "z": "2561d49b29c858c7",
         "group": "f38228eceb5426aa",
-        "order": 5,
+        "order": 7,
         "width": 0,
         "height": 0,
         "name": "",
@@ -12091,5 +12142,167 @@
                 "31753511ce9beb11"
             ]
         ]
+    },
+    {
+        "id": "b4e7b20fbac8bf5b",
+        "type": "victron-input-temperature",
+        "z": "2561d49b29c858c7",
+        "service": "com.victronenergy.temperature/32",
+        "path": "/Temperature",
+        "serviceObj": {
+            "service": "com.victronenergy.temperature/32",
+            "name": "Clock"
+        },
+        "pathObj": {
+            "path": "/Temperature",
+            "type": "float",
+            "name": "Temperature (°C)"
+        },
+        "name": "",
+        "onlyChanges": false,
+        "roundValues": "1",
+        "x": 140,
+        "y": 1880,
+        "wires": [
+            [
+                "8ee3e325722257bd"
+            ]
+        ]
+    },
+    {
+        "id": "8ee3e325722257bd",
+        "type": "subflow:0f5455e169b7d64a",
+        "z": "2561d49b29c858c7",
+        "name": "",
+        "env": [],
+        "x": 380,
+        "y": 1880,
+        "wires": [
+            [
+                "0d84be829f98e432"
+            ]
+        ]
+    },
+    {
+        "id": "0d84be829f98e432",
+        "type": "subflow:35877746e13a44de",
+        "z": "2561d49b29c858c7",
+        "name": "",
+        "env": [],
+        "x": 620,
+        "y": 1880,
+        "wires": [
+            [
+                "e97e59dd0bef3688"
+            ]
+        ]
+    },
+    {
+        "id": "e97e59dd0bef3688",
+        "type": "ui-text",
+        "z": "2561d49b29c858c7",
+        "group": "f38228eceb5426aa",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Clock temperature",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "medium-text",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 880,
+        "y": 1880,
+        "wires": []
+    },
+    {
+        "id": "33d0102902e4d782",
+        "type": "victron-input-temperature",
+        "z": "2561d49b29c858c7",
+        "service": "com.victronenergy.temperature/32",
+        "path": "/Humidity",
+        "serviceObj": {
+            "service": "com.victronenergy.temperature/32",
+            "name": "Clock"
+        },
+        "pathObj": {
+            "path": "/Humidity",
+            "type": "float",
+            "name": "Humidity (%)"
+        },
+        "name": "",
+        "onlyChanges": false,
+        "roundValues": "0",
+        "x": 140,
+        "y": 1940,
+        "wires": [
+            [
+                "0b2995cab224cf53"
+            ]
+        ]
+    },
+    {
+        "id": "0b2995cab224cf53",
+        "type": "subflow:0f5455e169b7d64a",
+        "z": "2561d49b29c858c7",
+        "name": "",
+        "env": [],
+        "x": 380,
+        "y": 1940,
+        "wires": [
+            [
+                "d853164c1863567e"
+            ]
+        ]
+    },
+    {
+        "id": "d853164c1863567e",
+        "type": "subflow:35877746e13a44de",
+        "z": "2561d49b29c858c7",
+        "name": "",
+        "env": [
+            {
+                "name": "unit",
+                "value": "%",
+                "type": "str"
+            }
+        ],
+        "x": 620,
+        "y": 1940,
+        "wires": [
+            [
+                "5c11b27beb22dd94"
+            ]
+        ]
+    },
+    {
+        "id": "5c11b27beb22dd94",
+        "type": "ui-text",
+        "z": "2561d49b29c858c7",
+        "group": "f38228eceb5426aa",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Clock humidity",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "medium-text",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 880,
+        "y": 1940,
+        "wires": []
     }
 ]
