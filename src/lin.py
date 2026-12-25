@@ -45,6 +45,10 @@ class Lin:
     # otherwise it would set "OFF"
     CNT_IN_MAX = 9000
 
+    # Maximum time in seconds to wait for the remaining bytes of a LIN frame
+    # A complete frame takes less than 20ms at 9600 baud
+    READ_TIMEOUT = 0.1
+
     #DISPLAY_STATUS_PIDS = [bytes([0x20]), bytes([0x61]), bytes([0xE2])]
 
 
@@ -64,6 +68,7 @@ class Lin:
     def __init__(self, serial, pin_map, lin_debug, inet_debug):
         self.loop_state = False
         self.serial = serial
+        self.serial.timeout = self.READ_TIMEOUT
         self.pin_map = pin_map
         self.cnt_rows = 1
         if lin_debug:
@@ -261,6 +266,9 @@ class Lin:
 
         line += self.serial.read(1)
         #line = self.serial.read(2)
+        if len(line) < 3:
+            log.debug("incomplete frame dropped, PID is missing")
+            return
 
         #if(not len(line)==11 ):
         #
@@ -297,11 +305,12 @@ class Lin:
                 return
             else: return
 
-        while self.serial.in_waiting < 9:
-            pass
-        #print("Debug:ici")
-
-        line += self.serial.read(9)
+        # Don't wait forever, as this would block the complete service including MQTT
+        data = self.serial.read(9)
+        if len(data) < 9:
+            log.debug(f"incomplete frame dropped < {(line + data).hex(' ')}")
+            return
+        line += data
 
         #deb=""
         #for b in line:
