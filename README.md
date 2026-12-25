@@ -12,7 +12,8 @@ Since Venus OS manages its own network connectivity, all network configuration c
 
 The status LED functionality previously used for LIN bus debugging has also been disabled, as users can now access the log files directly.
 
-Additionally, a Node-RED dashboard for controlling the Truma Combi heater is included under `node-red/flows.json`.
+A Node-RED dashboard for controlling the Truma Combi heater is available in the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository.
+It includes this repository as a submodule and provides an installation script for the complete setup, see [Complete Setup](#complete-setup).
 
 ## Prerequisites
 
@@ -85,9 +86,6 @@ Follow these steps for installation:
     - Set the serial device path to your FTDI-compatible adapter, e.g.:
       `/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_00000000-if00-port0`
 
-7. Additional services—such as **bt-daemon** (for enabling RFCOMM Bluetooth devices) and **gpio-daemon** (for allowing GPIO control by non‑root users)—are available at https://github.com/microfarad-de/nastia-server/tree/venus-os.
-   These scripts are required for the fridge controller Node‑RED flow described at https://github.com/microfarad-de/fridge-controller.
-
 
 ## Venus OS Configuration
 
@@ -95,55 +93,21 @@ Before starting the inetbox2mqtt service, configure the following in Venus OS:
 
 1. Enable MQTT access via the Venus GUI at `http://<rpi_ip_address>` under **Settings > Services**.
 
-2. Enable Node-RED under **Settings > Venus OS Large features**. This will provide the web interface to control your Truma Combi.
+Reboot in order for the changes in `/opt/victronenergy/service/` to take effect.
 
-3. Enable classic Bluetooth for RFCOMM communication (optional, but required for the fridge controller at
-   [https://github.com/microfarad-de/fridge-controller](https://github.com/microfarad-de/fridge-controller)),
-   update `/etc/bluetooth/ble.conf` by changing the value of `ControllerMode` from `le` to `dual`:
+> **Note:** A Venus OS firmware update replaces the root file system and thus removes the symbolic links created above, while the contents of `/data` are preserved.
 
-    ```text
-    ControllerMode = dual
-    ```
-4. Disable vesmart-server service, which isn't essential and interferes with RFCOMM communication, by calling the following 
-   command then rebooting:
+## Complete Setup
 
-    ```bash
-    touch /opt/victronenergy/service-templates/vesmart-server/down
-    ```
-5. Enable Node-RED access via plain HTTP by setting `uiHost: "0.0.0.0"` in the user settings. This is required for avoiding periodic 
-   connectivity loss when running the Node-Red dashboard as a home screen app:
+The repository [microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) contains the complete setup of an RV running Venus OS and includes this repository as a submodule.
+In addition to inetbox2mqtt, it provides:
 
-    ```bash
-    ln -s /data/inetbox2mqtt/node-red/settings-user.js /data/home/nodered/.node-red/
-    ```
+- A Node-RED dashboard for controlling the Truma Combi heater, a fridge controller and for displaying the energy and environment data
+- Room and water temperatures in the Victron GUI V2 and the VRM portal
+- An installation script, which applies all of the above changes and restores them automatically following a firmware update
 
-## Automatic Installation Script
-
-All the required Venus OS changes described in the previous sections can be applied automatically by calling
-the automated installation script bundled in this repository:
-
-```bash
-./install.sh
-```
-
-This script will perform the following actions:
-
-1. Create all of the required symbolic links for both inetbox2mqtt.
-
-2. Create additional symbolic links for the nastia-server automation toolbox
-   ([https://github.com/microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server)).
-
-3. Apply any required Venus OS system file patches.
-
-4. Add a call to itself to `/data/rcS.local`, which Venus OS executes upon every boot. The file is created if it doesn't exist.
-
-A Venus OS firmware update replaces the root file system and thus removes the above changes, while the contents of `/data` are preserved.
-Calling the script upon every boot restores them automatically. It only changes what is missing, so it is safe to run it repeatedly.
-The output of the last boot is written to `/data/log/inetbox2mqtt-install.log`, which is empty if there was nothing to restore.
-
-> **Note:** Packages installed with `opkg` are not restored and must be installed again manually following a firmware update.
-
-This script has been tested with Venus OS version 3.67.
+Follow the installation instructions of that repository instead of the ones above if you want to use the complete setup.
+In this case, `/data/inetbox2mqtt` is a symbolic link to the submodule.
 
 ## Bring-Up
 
@@ -194,18 +158,10 @@ Once the hardware is connected, you will need to pair the Truma CP Plus control 
     2025-04-29 20:57:50,949 [connect] INFO: MQTT connected
     ```
 
-6. Access the Node-RED dashboard at `https://<rpi_ip_address>:1881/dashboard` (or `http://<rpi_ip_address>:1880/dashboard`). It should display:
-
-    - Current Truma Combi settings
-    - Room and water temperature values
-    - `"OK"` in the **System status** field
-
-The dashboard can also be accessed remotely via the Victron VRM portal under the **Venus OS Large** section.
-
 
 ## MQTT Topics
 
-The `truma` part of all topics can be changed using the `topic` parameter in `/etc/inetbox2mqtt`. In this case, the topics in the Node-RED flow must be changed accordingly.
+The `truma` part of all topics can be changed using the `topic` parameter in `/etc/inetbox2mqtt`. In this case, the topics in other applications such as Node-RED must be changed accordingly.
 
 The `service/truma/control_status/#` topics can be subscribed to. They include the current status of the CP Plus and Truma Combi systems.
 All values received from the CP Plus are retained, thus the last known values are received immediately upon subscribing.
@@ -265,73 +221,3 @@ For the Aventa aircon, only certain combinations of `aircon_operating_mode` and 
 - `off-low`
 - `auto-auto`
 - `vent/cool/hot` with `low/mid/high`
-
-
-## Node-RED Dashboard
-
-The user interface is built using the **Node-RED Dashboard V2** add‑on by **@flowfuse**.
-
-To set up the dashboard after Node-RED is running, follow these steps:
-
-1. **Access the Node-RED editor** at `https://<rpi_ip_address>:1881` (or `http://<rpi_ip_address>:1880`), 
-   replacing `<rpi_ip_address>` with your Raspberry Pi’s IP address.
-
-2. Open the **menu** (☰ in the top‑right corner), select **Manage Palette**, and install the `@flowfuse/node-red-dashboard` add‑on.
-
-3. Go to **Import** in the menu and import the file `node-red/flows.json`.
-   Alternatively copy this file to `/data/home/nodered/.node-red` then restart the Node-RED service:
-
-    ```bash
-    cp /data/inetbox2mqtt/node-red/flows.json /data/home/nodered/.node-red/
-    svc -t /service/node-red-venus/
-    ```
-
-4. Select **Manage Palette** in te menu, click on **Environment** and ensure that the following environment variables have the correct values (leave default if not sure):
-   - `system-settings-file`: Absolute path to the system settings storage file
-   - `fridge-gpio-pin`: RPi GPIO pin for controlling the fridge D+ (ignition) signal
-   - `fridge-serial-device`: Absolute path of the serial device for sending commands to the fridge
-   - `fridge-serial-baud`: Serial connection baud rate
-
-4. Open the dashboard in a browser at `https://<rpi_ip_address>:1881/dashboard`
-   (or `http://<rpi_ip_address>:1880/dashboard`).
-
-> **Note:** The dashboard can also be accessed through the **VRM portal** under the **Venus OS Large** menu:
-> [https://vrm.victronenergy.com](https://vrm.victronenergy.com)
-
-> **Tip:** On iOS devices, you can add the dashboard URL to your home screen.
-> Launching it from the home screen hides Safari’s address bar and navigation buttons, making it feel like a native app.
-
-
-### Truma Combi Control
-
-The **Truma Combi** dashboard is available under the **Heating** tab.
-It resembles the original Truma iNet System app, as shown below:
-
-![Truma Combi Dashboard](doc/dashboard-1.png)
-
-
-### Fridge Control Dashboard
-
-The **Fridge** tab provides controls for the **Fridge Controller Arduino project** described here:
-[https://github.com/microfarad-de/fridge-controller](https://github.com/microfarad-de/fridge-controller)
-
-![Fridge Control Dashboard](doc/dashboard-2.png)
-
-
-### Additional Dashboards
-
-Several other dashboards are available:
-
-- **Dashboard** – Key system parameters at a glance
-- **Energy** – Battery, solar charge controller, and propane tank information
-- **Environment** – Data from various temperature, humidity, and air pressure sensors
-- **Alerts** – Displays a list of active system alerts
-- **Settings** – Advanced fridge control options, temperature offsets, and alarm thresholds
-
-![Dashboard Tabs](doc/dashboard-3.png)
-![Overview Dashboard](doc/dashboard-4.png)
-![Overview Dashboard](doc/dashboard-5.png)
-![Energy Dashboard](doc/dashboard-6.png)
-![Environment Dashboard](doc/dashboard-7.png)
-![Alerts Dashboard](doc/dashboard-8.png)
-![Settings Dashboard](doc/dashboard-9.png)
