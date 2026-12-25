@@ -81,6 +81,15 @@ if grep -q '^[[:space:]]*ControllerMode[[:space:]]*=[[:space:]]*le[[:space:]]*$'
   echo "Enabled classic Bluetooth in $BLE_CONF"
 fi
 
+# Attach the onboard Bluetooth chip at 460800 baud, as done by Raspberry Pi OS (/usr/bin/btuart)
+# The default of 921600 baud is too fast for the mini UART (ttyS0) without flow control,
+# which causes data loss and sporadic failures to detect the Bluetooth adapter upon boot.
+MACHINE_RULES="/etc/udev/rules.d/machine.rules"
+if grep -q '/dev/ttyS0 bcm43xx 921600 ' "$MACHINE_RULES"; then
+  sed -i 's|/dev/ttyS0 bcm43xx 921600 |/dev/ttyS0 bcm43xx 460800 |' "$MACHINE_RULES"
+  echo "Reduced Bluetooth baud rate in $MACHINE_RULES"
+fi
+
 # Disable redundant time stamp in Node-RED log
 for file in "$SERVICE_DIR/node-red-venus/log/run" "/service/node-red-venus/log/run"; do
   if grep -q 'multilog t ' "$file"; then
