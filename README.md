@@ -208,6 +208,8 @@ The dashboard can also be accessed remotely via the Victron VRM portal under the
 
 ## MQTT Topics
 
+The `truma` part of all topics can be changed using the `topic` parameter in `/etc/inetbox2mqtt`. In this case, the topics in the Node-RED flow must be changed accordingly.
+
 The `service/truma/control_status/#` topics can be subscribed to. They include the current status of the CP Plus and Truma Combi systems.
 All values received from the CP Plus are retained, thus the last known values are received immediately upon subscribing.
 If your heater is off and you send a set command or use an input on the CP Plus, there is a delay of about 30 seconds before you see the first values. This behavior is normal.

@@ -3,6 +3,7 @@ server   = localhost
 port     = 1883
 user     =
 password =
+# Topic prefix: service/<topic>/..., default: truma
 topic    =
 
 [serial]

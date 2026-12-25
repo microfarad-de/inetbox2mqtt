@@ -30,6 +30,7 @@ class Connect():
     rel_no      = ""
     appname     = ""
     mqtt_flg    = ""
+    topic_root  = "truma"  # Default value, see the topic parameter in the configuration file
 
     def __init__(self, hw=None, fn=None):
         if hw == None: hw = "RPi"
@@ -105,9 +106,10 @@ class Connect():
             if cfg["mqtt"]["port"] != "":
                 port = int(cfg["mqtt"]["port"])
                 log.info(f"MQTT Port is switched to port: {port}")
+            self.topic_root = cfg["mqtt"].get("topic", "").strip("/") or self.topic_root
             self.mqtt_config.clean     = True
             self.mqtt_config.keepalive = 60  # last will after 60sec off
-            self.mqtt_config.set_last_will("service/truma/control_status/alive", "OFF", retain=True, qos=0)  # last will is important
+            self.mqtt_config.set_last_will(f"service/{self.topic_root}/control_status/alive", "OFF", retain=True, qos=0)  # last will is important
             self.client = MQTTClient(self.mqtt_config, mqtt_debug)
 
 

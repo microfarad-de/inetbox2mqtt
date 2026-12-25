@@ -60,10 +60,9 @@ retained = set()  # Status keys which have been published as retained messages
 REL_NO = "3.0.0"
 
 
-# Change the following configs to suit your environment
-TOPIC_ROOT = 'truma'
-SET_PREFIX = 'service/' + TOPIC_ROOT + '/set/'
-STA_PREFIX = 'service/' + TOPIC_ROOT + '/control_status/'
+# MQTT topic prefixes, set in run() according to the topic parameter in the configuration file
+SET_PREFIX = ""
+STA_PREFIX = ""
 
 
 
@@ -192,7 +191,8 @@ async def ctrl_loop():
 
 
 def run(w, lin_debug=False, inet_debug=False, mqtt_debug=False):
-    global TOPIC_ROOT
+    global SET_PREFIX
+    global STA_PREFIX
     global connect
     global lin
     connect = w
@@ -224,10 +224,10 @@ def run(w, lin_debug=False, inet_debug=False, mqtt_debug=False):
 
     # Initialize the lin-object
     lin = Lin(serial, w.p, lin_debug, inet_debug)
-    if connect.config["mqtt"]["topic"] != "":
-        TOPIC_ROOT = connect.options["mqtt"]["topic"]
 
-    log.info(f"prefix: '{TOPIC_ROOT}' set: '{SET_PREFIX}' status: '{STA_PREFIX}'")
+    SET_PREFIX = f"service/{connect.topic_root}/set/"
+    STA_PREFIX = f"service/{connect.topic_root}/control_status/"
+    log.info(f"prefix: '{connect.topic_root}' set: '{SET_PREFIX}' status: '{STA_PREFIX}'")
 
     connect.set_proc(connect=conn_callback, subscript=callback)
 
