@@ -43,8 +43,8 @@ def string_to_water_temp_code(string):
 
 def string_to_aircon_temp_code(string):
     temp = float(string)
-    if not (20 <= temp <= 30):
-        raise ValueError(f"Invalid aircon temperature: {string} (allowed: 20-30)")
+    if not (16 <= temp <= 30):
+        raise ValueError(f"Invalid aircon temperature: {string} (allowed: 16-30)")
     return decimal_to_temp_code(temp)
 
 # error status is 1 if a warning exists, rest of values unknown yet

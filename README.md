@@ -48,7 +48,7 @@ The following image shows the LIN bus RJ12 connector pinout:
 
 ![RJ12 pinout](doc/pinout.jpg)
 
-The RJ12 connecter can be plugged into any free LIN port on the CP Plus or Truma Combi.
+The RJ12 connector can be plugged into any free LIN port on the CP Plus or Truma Combi.
 
 Further details are provided in the [original inetbox2mqtt electrics guide](doc/ELECTRIC.md) and [this similar project](https://github.com/danielfett/inetbox.py).
 
@@ -93,8 +93,6 @@ Before starting the inetbox2mqtt service, configure the following in Venus OS:
 
 1. Enable MQTT access via the Venus GUI at `http://<rpi_ip_address>` under **Settings > Services**.
 
-Reboot in order for the changes in `/opt/victronenergy/service/` to take effect.
-
 > **Note:** A Venus OS firmware update replaces the root file system and thus removes the symbolic links created above, while the contents of `/data` are preserved.
 
 ## Complete Setup
@@ -113,7 +111,7 @@ In this case, `/data/inetbox2mqtt` is a symbolic link to the submodule.
 
 Once the hardware is connected, you will need to pair the Truma CP Plus control panel with the new setup.
 
-1. Reboot the Raspbery Pi by calling `reboot`
+1. Reboot the Raspberry Pi by calling `reboot`. This is required for the changes in `/opt/victronenergy/service/` to take effect.
 
 2. Stop the inetbox2mqtt service:
 
@@ -172,19 +170,19 @@ If your heater is off and you send a set command or use an input on the CP Plus,
 | **Status Topic** | **Payload** | **Function** |
 |------------------|-------------|--------------|
 | `service/truma/control_status/#` |  | Subscribe to all status entries |
-| `service/truma/control_status/alive` | `on`, `off` | Connection status |
+| `service/truma/control_status/alive` | `ON`, `OFF` | Connection status |
 | `service/truma/control_status/clock` | `hh:mm` | CP Plus time |
 | `service/truma/control_status/current_temp_room` | Temperature in °C (`0`, `5–30°C`) | Current room temperature |
 | `service/truma/control_status/target_temp_room` | Temperature in °C (`0`, `5–30°C`) | Target room temperature |
 | `service/truma/control_status/current_temp_water` | Temperature in °C (`0–70°C`) | Current water temperature |
-| `service/truma/control_status/target_temp_water` | Temperature in °C (`0–70°C`) | Target water temperature |
+| `service/truma/control_status/target_temp_water` | `0`, `40`, `60`, `200` | Target water temperature |
 | `service/truma/control_status/energy_mix` | `gas`, `mix`, `electricity` | Heater mode of operation |
 | `service/truma/control_status/el_power_level` | `0`, `900`, `1800` | Max electric power consumption |
 | `service/truma/control_status/heating_mode` | `off`, `eco`, `high` | Fan speed |
 | `service/truma/control_status/aircon_operating_mode` | `off`, `vent`, `cool`, `hot`, `auto` | Aircon operating mode |
 | `service/truma/control_status/aircon_vent_mode` | `low`, `mid`, `high`, `night`, `auto` | Aircon ventilator mode |
-| `service/truma/control_status/target_temp_aircon` | Temperature in °C (`20–32°C`) | Target aircon temperature |
-| `service/truma/control_status/operating_status` | `0–7` | Heater operation mode (`0,1 = off`, `7 = running`) |
+| `service/truma/control_status/target_temp_aircon` | Temperature in °C (`16–30°C`) | Target aircon temperature |
+| `service/truma/control_status/operating_status` | `Off`, `WARNING`, `start/cool down`, `On(5)`, `On(6)`, `On(7)` | Heater operating status |
 | `service/truma/control_status/error_code` | `0–xx` | Truma error codes |
 
 ### Set Topics
@@ -200,11 +198,17 @@ To set values, you must use the corresponding set topics. The list of set topics
 | `service/truma/set/heating_mode` | `off`, `eco`, `high` | Set fan speed (`off` is only accepted if room heater is off) |
 | `service/truma/set/aircon_operating_mode` | `off`, `vent`, `cool`, `hot`, `auto` | Set aircon operating mode |
 | `service/truma/set/aircon_vent_mode` | `low`, `mid`, `high`, `night`, `auto` | Set aircon ventilator mode |
-| `service/truma/set/target_temp_aircon` | Temperature in °C (`20–30°C`) | Set target aircon temperature |
+| `service/truma/set/target_temp_aircon` | Temperature in °C (`16–30°C`) | Set target aircon temperature |
 
 ### Usage Notes
 
-To switch on the room heating, you must set both `target_temp_room > 4` and `heating_mode = eco`. These commands should be sent immediately after one another.
+Invalid commands, e.g. temperatures outside of the ranges above, are rejected and logged as errors in `/var/log/inetbox2mqtt/current`.
+
+The status topics only show values reported by the CP Plus. A command is thus not reflected until the CP Plus has confirmed it, which usually takes a few seconds.
+
+Following a restart of the service, commands are held back until the first status report has been received from the CP Plus, but no longer than 2 minutes.
+
+To switch on the room heating, you must set `target_temp_room` to at least `5` and `heating_mode` to `eco` or `high`. These commands should be sent immediately after one another.
 
 The same applies to `energy_mix` and `el_power_level`, which should be set together. Only specific combinations of these settings make sense, depending on whether the heater supports both electric and combustion modes. Valid combinations include:
 
