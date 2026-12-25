@@ -63,12 +63,9 @@ Follow these steps for installation:
     ln -s /data/inetbox2mqtt/service/inetbox2mqtt /opt/victronenergy/service/
     ```
 
-3. Create symbolic link for the temperature reporting script -
-   enables displaying the room and water temperatures in the Victron GUI V2 as well as VRM portal:
-
-    ```bash
-    ln -s /data/inetbox2mqtt/service/RpiTemperature /opt/victronenergy/service/
-    ```
+3. Optional: use **sensor-daemon** from https://github.com/microfarad-de/nastia-server/tree/venus-os
+   to display the room and water temperatures in the Victron GUI V2 as well as VRM portal.
+   It reads the temperatures from the files under `/tmp/truma`.
 
 4. Create symbolic link to the udev rules file for ignoring FT232R_USB_UART devices. This prevents
    Venus OS from automatically using the LIN bus serial port:
