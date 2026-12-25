@@ -32,8 +32,6 @@ class Lin:
     cpp_buffer = {}
     cmd_buf = {}
     #cnt_rows = 1
-    stop_async = False
-    cnt_in = 0
     # Same approach for the raw PID 0xD8. This corresponds to a PID 0x18
     d8_alive = False
 
@@ -41,10 +39,10 @@ class Lin:
     # Only for display control / slow event timing
     CNT_ROWS_MAX = 200
 
-    # Check Alive-status periodically - with 1ms delay it is appx. 9s
+    # Check Alive-status periodically (seconds)
     # there must be more than 1 D8-requests in this periode, than is alive status "ON"
     # otherwise it would set "OFF"
-    CNT_IN_MAX = 9000
+    ALIVE_INTERVAL = 9
 
     # Maximum time in seconds to wait for the remaining bytes of a LIN frame
     # A complete frame takes less than 20ms at 9600 baud
@@ -71,6 +69,7 @@ class Lin:
         self.serial = serial
         self.serial.timeout = self.READ_TIMEOUT
         self.pin_map = pin_map
+        self.last_alive_check = time.monotonic()
         self.cnt_rows = 1
         if lin_debug:
             log.setLevel(logging.DEBUG)
@@ -126,8 +125,6 @@ class Lin:
 
 
     def no_answer(self, s, p):
-        if self.stop_async:
-            self.stop_async = self.response_waiting()
         self.updates_to_send = (self.app.upload_buffer or self.app.upload02_buffer)
         if p.startswith("_"): return
         log.debug(p)
@@ -177,20 +174,17 @@ class Lin:
         if self.app.upload_buffer and self.app.heater_ready():
             log.debug("heater_status to be generated")
             self.cmd_buf = self.app._get_status_buffer_for_writing()
-            self.stop_async = True
             if self.app.upload_buffer > 0: self.app.upload_buffer -= 1
 
         if self.app.upload02_buffer:
             log.debug("aircon_status to be generated")
             self.cmd_buf = self.app._get_status_buffer1_for_writing()
-            self.stop_async = True
             if self.app.upload02_buffer > 0: self.app.upload02_buffer -= 1
 
         if (self.cmd_buf == None) or (self.cmd_buf == {}):
             log.debug("cmd_buffer is empty")
             return
         self.d8_alive = True
-        self.stop_async = True
         for i in self.cmd_buf:
             self.prepare_tl_response(i)
         self.updates_to_send = False
@@ -220,9 +214,8 @@ class Lin:
 
     # check alive status
     def status_monitor(self):
-        self.cnt_in += 1
-        if not(self.cnt_in % self.CNT_IN_MAX):
-            self.cnt_in=0
+        if time.monotonic() - self.last_alive_check >= self.ALIVE_INTERVAL:
+            self.last_alive_check = time.monotonic()
             self.app.status["alive"] = ["ON", True, False]
             # Same approach for the raw PID 0xD8. This corresponds to a PID 0x18
             if self.d8_alive:
@@ -232,6 +225,28 @@ class Lin:
             self.d8_alive = False
             self.pin_map.set_led("lin_led", False)
 
+
+
+    # Wait until data is received, rather than polling the serial port
+    # timeout: maximum waiting time in seconds
+    async def wait_for_data(self, timeout):
+        if self.serial.in_waiting:
+            await asyncio.sleep(0) # Let the other tasks run
+            return
+        try:
+            fd = self.serial.fileno()
+        except OSError: # Not supported by the dummy port
+            await asyncio.sleep(0.01)
+            return
+        loop = asyncio.get_running_loop()
+        received = asyncio.Event()
+        loop.add_reader(fd, received.set)
+        try:
+            await asyncio.wait_for(received.wait(), timeout)
+        except asyncio.TimeoutError:
+            pass
+        finally:
+            loop.remove_reader(fd)
 
 
     async def loop_serial(self):
@@ -290,7 +305,6 @@ class Lin:
             if not(self.app.upload_wait): s = self.app.upload_ready()
             if s:
                 self.app.upload_wait = 4
-                self.stop_async = True
                 log.debug("0x18 - update-requested")
                 self._send_answer(bytearray.fromhex("ff ff ff ff ff ff ff ff 27".replace(" ","")))
                 return

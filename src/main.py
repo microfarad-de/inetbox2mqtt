@@ -168,8 +168,7 @@ async def lin_loop():
     log.info("lin-loop is running")
     while True:
         await lin.loop_serial()
-        if not(lin.stop_async): # full performance to send buffer
-            await asyncio.sleep(0.001)
+        await lin.wait_for_data(1) # The timeout ensures that the alive status gets updated
 
 
 async def ctrl_loop():
