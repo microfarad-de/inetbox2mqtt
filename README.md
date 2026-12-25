@@ -12,7 +12,7 @@ Since Venus OS manages its own network connectivity, all network configuration c
 
 The status LED functionality previously used for LIN bus debugging has also been disabled, as users can now access the log files directly.
 
-A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater is available in the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository.
+A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater is available in the `venus-os` branch of the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository.
 It includes this repository as a submodule and provides an installation script for the complete setup, see [Complete Setup](#complete-setup).
 
 ## Prerequisites
@@ -64,7 +64,7 @@ Follow these steps for installation:
     ln -s /data/inetbox2mqtt/service/inetbox2mqtt /opt/victronenergy/service/
     ```
 
-3. Optional: use **sensor-daemon** from https://github.com/microfarad-de/nastia-server/tree/venus-os
+3. Optional: use **sensor-daemon** from the `venus-os` branch of [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os)
    to display the room and water temperatures in the Victron GUI V2 as well as VRM portal.
    It reads the temperatures from the files under `/tmp/truma`.
 
@@ -97,14 +97,14 @@ Before starting the inetbox2mqtt service, configure the following in Venus OS:
 
 ## Complete Setup
 
-The repository [microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) contains the complete setup of an RV running Venus OS and includes this repository as a submodule.
+The `venus-os` branch of the repository [microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) contains the complete setup of an RV running Venus OS and includes this repository as a submodule.
 In addition to inetbox2mqtt, it provides:
 
 - A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater, a fridge controller and for displaying the energy and environment data
 - Room and water temperatures in the Victron GUI V2 and the VRM portal
 - An installation script, which applies all of the above changes and restores them automatically following a firmware update
 
-Follow the installation instructions of that repository instead of the ones above if you want to use the complete setup.
+Follow the installation instructions of that branch instead of the ones above if you want to use the complete setup.
 In this case, `/data/inetbox2mqtt` is a symbolic link to the submodule.
 
 ## Bring-Up
