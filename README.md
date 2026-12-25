@@ -12,7 +12,7 @@ Since Venus OS manages its own network connectivity, all network configuration c
 
 The status LED functionality previously used for LIN bus debugging has also been disabled, as users can now access the log files directly.
 
-A Node-RED dashboard for controlling the Truma Combi heater is available in the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository.
+A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater is available in the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository.
 It includes this repository as a submodule and provides an installation script for the complete setup, see [Complete Setup](#complete-setup).
 
 ## Prerequisites
@@ -102,7 +102,7 @@ Reboot in order for the changes in `/opt/victronenergy/service/` to take effect.
 The repository [microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) contains the complete setup of an RV running Venus OS and includes this repository as a submodule.
 In addition to inetbox2mqtt, it provides:
 
-- A Node-RED dashboard for controlling the Truma Combi heater, a fridge controller and for displaying the energy and environment data
+- A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater, a fridge controller and for displaying the energy and environment data
 - Room and water temperatures in the Victron GUI V2 and the VRM portal
 - An installation script, which applies all of the above changes and restores them automatically following a firmware update
 
