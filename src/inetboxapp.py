@@ -275,12 +275,13 @@ class InetboxApp:
     }
 
     # array with value, mqtt-send, cpplus-send flags
-    status = {'command_counter': [1, False, False], 'alive': ["OFF", False, False], 'target_temp_water': [0, True, False],
-              'checksum': [0, False, False], 'target_temp_room': [0, True, False], 'heating_mode': [0, True, False],
-              'el_power_level': [0, False, False], 'energy_mix': [1, False, False], 'current_temp_water': [0, True, False],
-              'current_temp_room': [0, True, False], 'operating_status': [0, True, False], 'error_code': [0, False, False],
-              'aircon_operating_mode': [0, True, False], 'aircon_vent_mode': [114, True, False],
-              'target_temp_aircon': [2990, True, False], 'aircon_on': [1, False, False]}
+    # default values are placeholders, thus they are not published until received from the CP Plus
+    status = {'command_counter': [1, False, False], 'alive': ["OFF", False, False], 'target_temp_water': [0, False, False],
+              'checksum': [0, False, False], 'target_temp_room': [0, False, False], 'heating_mode': [0, False, False],
+              'el_power_level': [0, False, False], 'energy_mix': [1, False, False], 'current_temp_water': [0, False, False],
+              'current_temp_room': [0, False, False], 'operating_status': [0, False, False], 'error_code': [0, False, False],
+              'aircon_operating_mode': [0, False, False], 'aircon_vent_mode': [114, False, False],
+              'target_temp_aircon': [2990, False, False], 'aircon_on': [1, False, False]}
 
     status_updated = False
 
@@ -290,6 +291,9 @@ class InetboxApp:
     reflect = False
 
     display_status = {}
+
+    # Status keys which have been received from the CP Plus, all others contain default values
+    received = set()
 
     def __init__(self, debug, reflect = True):
         # when requested, set logger to debug level
@@ -411,6 +415,7 @@ class InetboxApp:
                     parsed_status_buffer[status_key] = [int.from_bytes(status_buffer[val_a:val],"little"), True, False]
 
         self.status.update(parsed_status_buffer)
+        self.received.update(parsed_status_buffer.keys())
         log.debug(f"Update: {parsed_status_buffer}")
 
 

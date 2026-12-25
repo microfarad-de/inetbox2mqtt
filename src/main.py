@@ -54,6 +54,7 @@ log = logging.getLogger(__name__)
 connect = None
 lin     = None
 lock    = None
+retained = set()  # Status keys which have been published as retained messages
 
 
 # Release number
@@ -96,6 +97,9 @@ async def conn_callback(client):
     log.debug("Set subscription")
     # inetbox_set_commands
     await connect.client.subscribe(SET_PREFIX+"#", 1)
+    # Publish the known values again, as the broker loses the retained messages upon restart
+    for key in retained:
+        lin.app.status[key][1] = True
 
 
 
@@ -106,6 +110,16 @@ def write_to_file(key, value):
     file_path = os.path.join(dir_path, key)
     with open(file_path, 'w') as f:
         f.write(str(value) + '\n')
+
+
+
+# Delete the files written by a previous run, as their values may be outdated
+def delete_files():
+    for key in lin.app.STATUS_CONVERSION_FUNCTIONS.keys():
+        try:
+            os.remove(os.path.join("/tmp/truma", key))
+        except FileNotFoundError:
+            pass
 
 
 
@@ -128,7 +142,12 @@ async def main():
             log.debug(f'publish {key}:{s[key]}')
             write_to_file(key, s[key])
             try:
-                await connect.client.publish(STA_PREFIX+key, str(s[key]), qos=1)
+                # Retain the status, such that new subscribers immediately receive the current values
+                # Don't retain values which have been set via MQTT but never received from the CP Plus
+                retain = key == "alive" or key in lin.app.received
+                await connect.client.publish(STA_PREFIX+key, str(s[key]), retain=retain, qos=1)
+                if retain:
+                    retained.add(key)
             except:
                 log.debug("Error in LIN status publishing")
         if lin.app.status["alive"][0]=="OFF":
@@ -161,6 +180,8 @@ async def lin_loop():
 async def ctrl_loop():
     global lock
     lock = asyncio.Lock()
+
+    delete_files()
 
     a=asyncio.create_task(main())
     b=asyncio.create_task(lin_loop())
