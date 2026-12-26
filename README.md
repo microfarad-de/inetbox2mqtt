@@ -75,6 +75,16 @@ Follow these steps for installation:
     ln -s /data/inetbox2mqtt/etc/udev/rules.d/zz-serial-starter-override.rules /etc/udev/rules.d/
     ```
 
+   A firmware update removes this link. Therefore, also prevent Venus OS from probing unknown serial devices,
+   as this interferes with the LIN bus and may hang the CP Plus. The following link is preserved by a firmware update:
+
+    ```bash
+    mkdir -p /data/conf/serial-starter.d
+    ln -s /data/inetbox2mqtt/etc/serial-starter.d/ignore-unknown.conf /data/conf/serial-starter.d/
+    ```
+
+   > **Note:** Victron RS485 cables (e.g. energy meters) and serial GPS receivers are no longer detected as long as this link exists. VE.Direct cables are not affected.
+
 5. Create symbolic link to the inetbox2mqtt configuration file:
 
     ```bash
