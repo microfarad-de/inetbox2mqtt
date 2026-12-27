@@ -17,8 +17,9 @@ if not os.path.exists(os.path.join(ROOT, 'src/clock.py')):
     pytest.skip('this version cannot set the clock', allow_module_level=True)
 
 
-def start(box, **heater):
+def start(box, clock=(20, 29, 0), **heater):
     box.start(**heater)
+    box.cp.start_clock(box.clock.monotonic, *clock)
     assert box.cp.report(ID_CLOCK)
     box.publish()
     return box
@@ -31,12 +32,13 @@ def messages(caplog, text):
 # ---- By a command
 
 @pytest.mark.parametrize('value, sent, shown', [
-    ('22:30', (22, 30, 0), '22:30'), ('7:05:42', (7, 5, 42), '07:05'), ('00:00', (0, 0, 0), '00:00'), ('23:59:59', (23, 59, 59), '23:59')])
+    ('22:30', (22, 30, 0), '22:31'), ('7:05:42', (7, 5, 42), '07:06'), ('00:00', (0, 0, 0), '00:01'), ('23:59:20', (23, 59, 20), '00:00')])
 def test_set_time(box, caplog, value, sent, shown):
+    """Confirmed by the next report upon the change of the minute"""
     start(box, room=24, water=60)
     with caplog.at_level(logging.INFO):
         box.set('clock', value)
-        box.run(20)
+        box.run(66)
     assert box.cp.clock_uploads == [sent], 'must be sent exactly once'
     assert box.status['clock'] == shown and messages(caplog, 'Clock set') == ['INFO']
     assert box.cp.uploads == [] and box.cp.heater['room'] == 24, 'the heater must not be affected'
@@ -84,9 +86,9 @@ def test_together_with_a_heater_command(box, first):
     box.set('target_temp_room', 18)
     if first == 'heater':
         box.set('clock', '15:00')
-    box.run(30)
+    box.run(80)
     assert box.cp.clock_uploads == [(15, 0, 0)] and [u['room'] for u in box.cp.uploads] == [18, 18]
-    assert (box.status['clock'], box.status['target_temp_room']) == ('15:00', '18.0')
+    assert (box.status['clock'], box.status['target_temp_room']) == ('15:01', '18.0')
 
 
 @pytest.mark.parametrize('cycles', range(10))
@@ -104,8 +106,8 @@ def test_not_accepted(box, caplog):
     box.cp.behavior = 'ignore'
     with caplog.at_level(logging.INFO):
         box.set('clock', '15:00')
-        box.run(60)
-    assert len(box.cp.clock_uploads) == 1 and box.status['clock'] == '20:29'
+        box.run(66)
+    assert len(box.cp.clock_uploads) == 1 and box.status['clock'] == '20:30'
     assert messages(caplog, 'did not accept the time') == ['WARNING'] and messages(caplog, 'Clock set') == []
 
 
@@ -145,8 +147,36 @@ def test_time_zone(monkeypatch):
         clock.local_clock('Europe/Atlantis')
 
 
-def test_minute_difference():
-    assert [clock.minute_difference(*x) for x in ((10, 5), (5, 10), (1439, 0), (0, 1439), (720, 0))] == [5, -5, -1, 1, -720]
+def test_victron_time_zone(monkeypatch, tmp_path):
+    """The format has been taken from Venus OS v3.87"""
+    settings = tmp_path / 'settings.xml'
+    monkeypatch.setattr(clock, 'VICTRON_SETTINGS', str(settings))
+
+    def select(zone):
+        settings.write_text('<Settings><System><Units/>\n    <TimeZone type="s" default="/UTC" silent="False">'
+                            f'{zone}</TimeZone>\n<TimeZoneX type="s">Asia/Tokyo</TimeZoneX></System></Settings>')
+        os.utime(settings, ns=(select.count, select.count))
+        select.count += 1
+    select.count = 1
+    get, now, fixed = clock.VictronTimeZone(), clock.local_clock(''), clock.local_clock('Asia/Kolkata')
+    assert get() is None and now().tm_zone == time.localtime().tm_zone, 'other systems'
+    select('Europe/Berlin')
+    assert get() == 'Europe/Berlin' and now().tm_zone in ('CET', 'CEST')
+    select('Europe/London')
+    assert now().tm_zone in ('GMT', 'BST'), 'takes effect without a restart'
+    assert fixed().tm_zone == 'IST', 'the configuration file has priority'
+    select('/UTC')
+    assert now().tm_zone == 'UTC'
+    select('Europe/Atlantis')
+    with pytest.raises(ValueError):
+        now()
+    settings.write_text('damaged')
+    with pytest.raises(ValueError):
+        now()
+
+
+def test_time_difference():
+    assert [clock.time_difference(*x) for x in ((10, 5), (5, 10), (86399, 0), (0, 86399), (43200, 0))] == [5, -5, -1, 1, -43200]
 
 
 # ---- NTP
@@ -168,16 +198,17 @@ def ntp():
             except OSError:
                 return
             assert len(data) == 48 and data[0] == 0x1b
-            s.sendto(bytes([0x1c, server.stratum]) + bytes(38) + struct.pack('!II', int(time.time() + server.offset) + 2208988800, 0), address)
+            now = time.time() + server.offset + 2208988800
+            s.sendto(bytes([0x1c, server.stratum]) + bytes(38) + struct.pack('!II', int(now), int(now % 1 * 2**32)), address)
     threading.Thread(target=run, daemon=True).start()
     yield server
     s.close()
 
 
 def test_ntp(ntp):
-    assert abs(clock.ntp_offset(ntp.address)) < 2
+    assert abs(clock.ntp_offset(ntp.address)) < 0.5
     ntp.offset = 3600
-    assert abs(clock.ntp_offset(ntp.address) - 3600) < 2
+    assert abs(clock.ntp_offset(ntp.address) - 3600) < 0.5
     ntp.stratum = 0     # Not synchronized
     with pytest.raises(OSError):
         clock.ntp_offset(ntp.address)
@@ -191,8 +222,11 @@ class Sync:
         self.clock = fresh('clock')[0]
         self.clock.time = type('T', (), {'monotonic': staticmethod(box.clock.monotonic)})
         self.clock.ntp_offset = self.query
-        self.local = (12, 0)
-        now = lambda: time.struct_time((2027, 1, 1, *self.local, 0, 0, 1, 0))
+        self.noon = box.clock.now
+
+        def now():
+            seconds = int(12 * 3600 + box.clock.now - self.noon) % 86400
+            return time.struct_time((2027, 1, 1, seconds // 3600, seconds // 60 % 60, seconds % 60, 0, 1, 0))
         box.app.local_time = now
         self.sync = self.clock.ClockSync(box.app, now, 'server')
 
@@ -203,67 +237,130 @@ class Sync:
         return self.offset
 
     def run(self, minutes):
-        """Same as ClockSync.run(), the CP Plus reports its clock every minute"""
-        async def check():
-            try:
-                await self.sync.check()
-            except Exception as e:
-                self.failure = str(e)
-        for _ in range(minutes):
-            self.box.cp.report(ID_CLOCK)
-            for _ in range(2):
-                self.box.run(30)
-                asyncio.run(check())
+        for _ in range(minutes * 2):
+            self.box.run(30)
+            self.check()
         self.box.run(20)
+
+    def check(self):
+        """Same as ClockSync.run()"""
+        try:
+            asyncio.run(self.sync.check())
+        except Exception as e:
+            self.failure = str(e)
+
+    def deviate(self, seconds):
+        """Set the clock of the CP Plus manually"""
+        value = int(12 * 3600 + self.box.clock.now - self.noon + seconds) % 86400
+        self.box.cp.start_clock(self.box.clock.monotonic, value // 3600, value // 60 % 60, value % 60)
+
+    def deviation(self):
+        value = self.box.cp.seconds() - 12 * 3600 - (self.box.clock.now - self.noon)
+        return (value + 43200) % 86400 - 43200
 
 
 @pytest.fixture
 def sync(box, monkeypatch):
-    return Sync(start(box), monkeypatch)
+    return Sync(start(box, (12, 0, 0)), monkeypatch)
 
 
-@pytest.mark.parametrize('shown, is_set', [
-    ((12, 0), False), ((12, 1), False), ((11, 59), False), ((12, 4), True), ((11, 56), True), ((13, 0), True), ((0, 0), True)])
-def test_automatic_correction(sync, shown, is_set):
-    sync.box.cp.time = shown
+@pytest.mark.parametrize('deviation, is_set', [
+    (0, False), (25, False), (-25, False), (35, True), (-35, True), (59, True), (-60, True), (3600, True), (-3600, True), (40000, True)])
+def test_automatic_correction(sync, deviation, is_set):
+    sync.deviate(deviation)
     sync.run(5)
-    assert sync.box.cp.clock_uploads == ([(12, 0, 0)] if is_set else [])
+    assert len(sync.box.cp.clock_uploads) == int(is_set)
     assert sync.queries == int(is_set), 'the server is only asked before setting the clock'
+    assert abs(sync.deviation() - (0 if is_set else deviation)) < 5
+
+
+@pytest.mark.parametrize('start', range(0, 60, 7))
+def test_no_false_alarm(sync, start):
+    """Independently of the second at which the service is started"""
+    sync.box.run(start)
+    sync.run(10)
+    assert sync.queries == 0
 
 
 def test_around_midnight(sync):
-    sync.local, sync.box.cp.time = (0, 0), (23, 59)
-    sync.run(3)
-    assert sync.box.cp.clock_uploads == []
+    sync.noon -= 12 * 3600 - 90     # 23:58:30
+    sync.deviate(-20)
+    sync.box.run(66)                # Until the next report
+    sync.run(4)
+    assert sync.queries == 0
+    sync.deviate(-40)
+    sync.run(2)
+    assert len(sync.box.cp.clock_uploads) == 1 and abs(sync.deviation()) < 5
+
+
+def test_drift(sync):
+    """A clock losing 20 s per hour is corrected every two hours"""
+    sync.box.cp.rate = 1 - 20 / 3600
+    sync.deviate(0)
+    worst = 0
+    for _ in range(24):
+        sync.run(20)
+        worst = max(worst, abs(sync.deviation()))
+    assert 3 <= len(sync.box.cp.clock_uploads) <= 6 and worst < 45
 
 
 def test_wrong_system_time(sync):
     """After booting without an internet connection"""
-    sync.box.cp.time, sync.offset = (15, 0), 7200
+    sync.deviate(10000)
+    sync.offset = 7200
     sync.run(5)
     assert sync.box.cp.clock_uploads == [] and 'system time' in sync.failure
+    sync.offset = 6
+    sync.run(2)
+    assert sync.box.cp.clock_uploads == []
     sync.offset = 0
     sync.run(2)
-    assert sync.box.cp.clock_uploads == [(12, 0, 0)]
+    assert len(sync.box.cp.clock_uploads) == 1 and abs(sync.deviation()) < 5
 
 
 def test_no_internet_connection(sync):
-    sync.box.cp.time, sync.offset = (15, 0), OSError('no route')
+    sync.deviate(10000)
+    sync.offset = OSError('no route')
     sync.run(5)
     assert sync.box.cp.clock_uploads == []
 
 
 def test_not_repeated_if_not_accepted(sync):
-    sync.box.cp.time, sync.box.cp.behavior = (15, 0), 'ignore'
+    sync.deviate(10000)
+    sync.box.cp.behavior = 'ignore'
     sync.run(50)
     assert len(sync.box.cp.clock_uploads) == 1
     sync.run(20)
     assert len(sync.box.cp.clock_uploads) == 2, 'next attempt after one hour'
 
 
+def test_time_zone_changed_repeatedly(sync):
+    """Each change takes effect shortly, regardless of the preceding ones"""
+    for hours in (1, -1, 1, 0):
+        sync.noon -= hours * 3600
+        sync.run(2)
+        assert abs(sync.deviation()) < 5
+        sync.run(1)
+    assert len(sync.box.cp.clock_uploads) == 3
+
+
+@pytest.mark.parametrize('delay', range(0, 130, 10))
+def test_time_zone_changed_twice(sync, delay):
+    """The second change used to be ignored for one hour if it followed right after the confirmation"""
+    sync.noon -= 3600
+    sync.box.run(30)
+    sync.check()
+    assert len(sync.box.cp.clock_uploads) == 0 or abs(sync.deviation()) < 5
+    for _ in range(delay // 10):
+        sync.box.run(10)
+    sync.noon += 4 * 3600
+    sync.run(4)
+    assert abs(sync.deviation()) < 5
+
+
 def test_outdated_report(sync):
     """E.g. the CP Plus has been turned off"""
-    sync.box.cp.time = (15, 0)
+    sync.deviate(10000)
     sync.box.cp.report(ID_CLOCK)
     sync.box.cp.online = False
     sync.box.run(300)

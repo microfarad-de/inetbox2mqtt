@@ -5,6 +5,7 @@
 # modify logging structure
 
 from tools import calculate_checksum
+from clock import time_difference
 import conversions as cnv
 import logging
 import time
@@ -295,8 +296,9 @@ class InetboxApp:
     # Clock of the CP Plus
     local_time    = time.localtime  # Function providing the local time, see clock.py
     clock_request = None            # Time to be sent to the CP Plus: "now" or (hour, minute, second)
-    clock_sent    = None            # Last time sent until it is confirmed: (minutes, time.monotonic())
-    clock_time    = 0               # time.monotonic() of the last clock report
+    clock_sent    = None            # Last time sent until it is confirmed: (seconds since midnight, time.monotonic())
+    clock_report  = None            # Last time received: (seconds since midnight, time.monotonic())
+    clock_accepted = False          # The CP Plus has accepted the last time sent
 
     def __init__(self, debug, reflect = False):
         # when requested, set logger to debug level
@@ -428,13 +430,17 @@ class InetboxApp:
                 else:
                     self.status[key] = [self.pending[key], False, True]
         if "clock" in parsed_status_buffer:
-            self._clock_received(parsed_status_buffer["clock"][0])
+            self._clock_received(*status_buffer[2:5])
         log.debug(f"Update: {parsed_status_buffer}")
 
 
     # Set the clock of the CP Plus: hh:mm, hh:mm:ss or now
     def set_clock(self, value):
-        self.clock_request = "now" if value == "now" else cnv.string_to_time(value)
+        if value == "now":
+            self.local_time() # Raises an exception if the time zone is unknown
+            self.clock_request = value
+        else:
+            self.clock_request = cnv.string_to_time(value)
         self.upload_wait = 3
         if not self.clock_ready():
             log.info("Waiting for the first clock report before setting the clock")
@@ -446,20 +452,23 @@ class InetboxApp:
 
 
     # Check whether the CP Plus has accepted the time
-    def _clock_received(self, clock):
-        self.clock_time = time.monotonic()
+    def _clock_received(self, hour, minute, second):
+        reported = hour * 3600 + minute * 60 + second
+        self.clock_report = reported, time.monotonic()
         if self.clock_sent is None:
             return
-        minutes, sent = self.clock_sent
-        age = self.clock_time - sent
+        value, sent = self.clock_sent
+        age = time.monotonic() - sent
         if age < 3:
             return # This report might have been prepared before
-        difference = ((clock & 0xFF) * 60 + (clock >> 8) - minutes - int(age / 60) + 720) % 1440 - 720
         self.clock_sent = None
-        if abs(difference) <= 1:
-            log.info(f"Clock set: {cnv.clock_to_string(clock)}")
+        difference = round(time_difference(reported, value + age))
+        text = f"{hour:02}:{minute:02}:{second:02}"
+        self.clock_accepted = abs(difference) < 30
+        if self.clock_accepted:
+            log.info(f"Clock set: {text}, remaining deviation {difference} s")
         else:
-            log.warning(f"The CP Plus did not accept the time, its clock shows {cnv.clock_to_string(clock)}")
+            log.warning(f"The CP Plus did not accept the time, its clock shows {text}")
 
 
     def _get_clock_buffer_for_writing(self):
@@ -469,7 +478,9 @@ class InetboxApp:
         else:
             hour, minute, second = self.clock_request
         self.clock_request = None
-        self.clock_sent = hour * 60 + minute, time.monotonic()
+        self.clock_sent = hour * 3600 + minute * 60 + second, time.monotonic()
+        self.clock_report = None # Outdated
+        self.clock_accepted = False
 
         self.status["command_counter"] = [(self.status["command_counter"][0] + 1) % 0xFF, True, False]
         # command counter, checksum, time, 3 unknown values of which the first two must be 1, display mode

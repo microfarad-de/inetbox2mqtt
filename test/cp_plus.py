@@ -89,7 +89,9 @@ class CpPlus:
         self.heater = dict(room=21.0, mode='eco', water=0, energy='gas', power=0,
                            measured_room=21.0, measured_water=50.0, status=5, error=0)
         self.aircon = dict(mode='off', fan='mid', temp=22.0)
-        self.time   = (20, 29)   # Doesn't advance by itself
+        self.time   = (20, 29)   # Doesn't advance by itself unless start_clock() is called
+        self.timer  = None       # Function providing the elapsed seconds
+        self.start, self.rate = 0, 1  # Time when the timer was 0, speed of the clock
         self.clock_mode, self.clock_source = 0, 1    # 24h, set by the user
         self.uploads, self.aircon_uploads, self.clock_uploads = [], [], []   # Everything received from inetbox2mqtt
         self.answers  = 0        # Number of answered polls
@@ -101,6 +103,24 @@ class CpPlus:
         self.fetch    = False
         self.count    = 0
         self.online   = True
+
+    # ---- Clock
+
+    def start_clock(self, timer, hour, minute, second=0):
+        """Let the clock run, it is reported whenever the minute changes, same as in the recording"""
+        self.timer = timer
+        self.start = hour * 3600 + minute * 60 + second - timer() * self.rate
+        self.time  = hour, minute
+
+    def seconds(self):
+        return (self.start + self.timer() * self.rate) % 86400
+
+    def update_clock(self):
+        seconds = int(self.seconds())
+        now = seconds // 3600, seconds // 60 % 60
+        if now != self.time:
+            self.time = now
+            self.reports.append((0, ID_CLOCK))
 
     # ---- LIN frames
 
@@ -203,7 +223,8 @@ class CpPlus:
             self.clock_uploads.append((hour, minute, second))
             if self.behavior != 'ignore':
                 self.time, self.clock_source = (hour, minute), 2
-            self.reports.append((10, ID_CLOCK))
+                if self.timer:
+                    self.start_clock(self.timer, hour, minute, second)
             return hour, minute, second
         return error('unknown buffer')
 
@@ -225,6 +246,8 @@ class CpPlus:
             if not self.online:
                 self.bus.wait(8 * SLOT_TIME)
                 continue
+            if self.timer:
+                self.update_clock()
             self.reports = [(n - 1, i) for n, i in self.reports]
             due = next((r for r in self.reports if r[0] <= 0), None)
             if self.fetch:

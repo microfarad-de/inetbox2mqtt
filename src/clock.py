@@ -25,6 +25,7 @@
 import asyncio
 import logging
 import os
+import re
 import socket
 import struct
 import time
@@ -33,19 +34,45 @@ log = logging.getLogger(__name__)
 
 ZONE_DIR = "/usr/share/zoneinfo"
 
+# Settings of Venus OS, contain the time zone selected in the Victron GUI. The system itself always uses UTC.
+VICTRON_SETTINGS = "/data/conf/settings.xml"
 
-# Return a function providing the local time, an empty time zone selects the one of the system
+
+# Return the time zone selected in the Victron GUI, None if this is not a Venus OS system
+class VictronTimeZone:
+    def __init__(self):
+        self.modified, self.zone = None, None
+
+    def __call__(self):
+        try:
+            modified = os.stat(VICTRON_SETTINGS).st_mtime_ns
+        except FileNotFoundError:
+            return None
+        if modified != self.modified:
+            with open(VICTRON_SETTINGS, encoding="utf-8") as f:
+                match = re.search(r"<TimeZone\b[^>]*>([^<]+)</TimeZone>", f.read())
+            if not match:
+                raise ValueError(f"No time zone found in {VICTRON_SETTINGS}")
+            self.modified, self.zone = modified, match[1].strip().strip("/")  # UTC is stored as /UTC
+        return self.zone
+
+
+# Return a function providing the local time
+# time_zone: default is the one selected in the Victron GUI, on other systems the one of the system
 # The zoneinfo module is not available on Venus OS
 def local_clock(time_zone):
-    if not time_zone:
-        return time.localtime
-    if not os.path.isfile(os.path.join(ZONE_DIR, time_zone)):
-        raise ValueError(f"Unknown time zone: {time_zone}")
+    if time_zone:
+        check_time_zone(time_zone)
+    get_victron_zone = VictronTimeZone()
 
     def now():
+        zone = time_zone or get_victron_zone()
+        if not zone:
+            return time.localtime()
+        check_time_zone(zone)
         # Only change the time zone temporarily, as it also affects the log
         previous = os.environ.get("TZ")
-        os.environ["TZ"] = time_zone
+        os.environ["TZ"] = zone
         time.tzset()
         try:
             return time.localtime()
@@ -58,9 +85,15 @@ def local_clock(time_zone):
     return now
 
 
-# Difference between two times of day in minutes, -720 to 719
-def minute_difference(a, b):
-    return (a - b + 720) % 1440 - 720
+# An unknown time zone would silently be treated as UTC
+def check_time_zone(zone):
+    if not os.path.isfile(os.path.join(ZONE_DIR, zone)):
+        raise ValueError(f"Unknown time zone: {zone}")
+
+
+# Difference between two times of day in seconds, up to 12 hours
+def time_difference(a, b):
+    return (a - b + 43200) % 86400 - 43200
 
 
 # Ask an NTP server for the deviation of the system time in seconds
@@ -70,20 +103,20 @@ def ntp_offset(server, timeout=5):
         s.connect((server, 123) if isinstance(server, str) else server)
         s.send(b"\x1b" + 47 * b"\0")
         data = s.recv(48)
-    seconds = struct.unpack("!I", data[40:44])[0] if len(data) == 48 else 0
-    if not 1 <= data[1] <= 15 or not seconds:
+    seconds, fraction = struct.unpack("!II", data[40:48]) if len(data) == 48 else (0, 0)
+    if not seconds or not 1 <= data[1] <= 15:
         raise OSError("invalid answer")
-    return seconds - 2208988800 - time.time()
+    return seconds + fraction / 2**32 - 2208988800 - time.time()
 
 
 # Sets the clock of the CP Plus if it deviates from the local time
 class ClockSync:
 
     CHECK_INTERVAL = 30    # Seconds
-    MIN_DEVIATION  = 2     # Minutes
-    RETRY_TIME     = 3600  # Wait after an attempt in seconds, the CP Plus might not accept the time
-    MAX_REPORT_AGE = 60    # Seconds
-    MAX_OFFSET     = 30    # Maximum deviation of the system time in seconds
+    MIN_DEVIATION  = 30    # Seconds
+    RETRY_TIME     = 3600  # Wait in seconds if the CP Plus didn't accept the time
+    MAX_REPORT_AGE = 65    # Seconds, the CP Plus reports its clock upon each change of the minute
+    MAX_OFFSET     = 5     # Maximum deviation of the system time in seconds
 
     def __init__(self, app, now, server):
         self.app, self.now, self.server = app, now, server
@@ -101,18 +134,24 @@ class ClockSync:
                     log.warning(f"Clock not checked: {e}")
                 self.error = str(e)
 
-    # Return the deviation of the CP Plus in minutes, None if unknown
+    # Return the deviation of the CP Plus in seconds, None if unknown
     def deviation(self):
-        value = self.app.received.get("clock")
-        if value is None or time.monotonic() - self.app.clock_time > self.MAX_REPORT_AGE:
+        if self.app.clock_report is None:
             return None
-        # The report is up to one minute old, thus a deviation of one minute is normal
+        reported, received = self.app.clock_report
+        age = time.monotonic() - received
+        if age > self.MAX_REPORT_AGE:
+            return None
         now = self.now()
-        return minute_difference((value & 0xFF) * 60 + (value >> 8), now.tm_hour * 60 + now.tm_min)
+        return round(time_difference(reported + age, now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec))
 
     async def check(self):
         deviation = self.deviation()
-        if deviation is None or abs(deviation) < self.MIN_DEVIATION or time.monotonic() < self.next_attempt:
+        if deviation is None:
+            return
+        if self.app.clock_accepted:
+            self.next_attempt = 0 # E.g. allow changing the time zone right afterwards
+        if abs(deviation) < self.MIN_DEVIATION or time.monotonic() < self.next_attempt:
             return
         # A Raspberry Pi doesn't have a battery-backed clock, thus its time might be wrong after booting
         offset = await asyncio.get_running_loop().run_in_executor(None, ntp_offset, self.server)
@@ -120,5 +159,5 @@ class ClockSync:
             raise ValueError(f"the system time deviates by {round(-offset)} s")
         self.error = None
         self.next_attempt = time.monotonic() + self.RETRY_TIME
-        log.info(f"The clock deviates by {deviation} min, setting it")
+        log.info(f"The clock deviates by {deviation} s, setting it")
         self.app.set_clock("now")

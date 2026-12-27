@@ -72,6 +72,7 @@ def test_set_clock(running):
     hour, minute, _ = running.cp.clock_uploads[0]
     deviation = (hour * 60 + minute - before.tm_hour * 60 - before.tm_min) % 1440
     assert deviation in (330, 331), 'India: 5:30 h, no daylight saving time'
+    running.cp.reports.append((0, ID_CLOCK))
     running.mqtt.wait(clock=f'{hour:02}:{minute:02}')
 
 

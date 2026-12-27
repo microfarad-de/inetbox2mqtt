@@ -244,7 +244,7 @@ To set values, you must use the corresponding set topics. The list of set topics
 | `service/truma/set/aircon_operating_mode` | `off`, `vent`, `cool`, `hot`, `auto` | Set aircon operating mode |
 | `service/truma/set/aircon_vent_mode` | `low`, `mid`, `high`, `night`, `auto` | Set aircon ventilator mode |
 | `service/truma/set/target_temp_aircon` | Temperature in °C (`16–30°C`) | Set target aircon temperature |
-| `service/truma/set/clock` | `hh:mm`, `hh:mm:ss`, `now` | Set the CP Plus clock, `now` = local time of the Raspberry Pi |
+| `service/truma/set/clock` | `hh:mm`, `hh:mm:ss`, `now` | Set the CP Plus clock, `now` = current local time |
 
 ### Usage Notes
 
@@ -254,7 +254,7 @@ The status topics only show values reported by the CP Plus. A command is thus no
 
 Following a restart of the service, commands are held back until the first status report has been received from the CP Plus, but no longer than 2 minutes.
 
-The clock of the CP Plus is also set automatically, e.g. for daylight saving time. Specify your `time_zone` in the section `[clock]` of the configuration file, or set `sync = 0` to disable this function. The clock is set if it deviates by at least 2 minutes, but no more than once per hour. Before doing so, the time of the Raspberry Pi is verified using an NTP server, as it might be wrong after booting without an internet connection. Whether the CP Plus has accepted the time is written to `/var/log/inetbox2mqtt/current`.
+The clock of the CP Plus is also set automatically, e.g. for daylight saving time. It uses the time zone selected in the Victron GUI under **Settings > General**, unless a `time_zone` is specified in the section `[clock]` of the configuration file. Set `sync = 0` to disable this function. The clock is set if it deviates by at least 30 seconds. If the CP Plus doesn't accept the time, the next attempt follows after one hour. Before doing so, the time of the Raspberry Pi is verified using an NTP server, as it might be wrong after booting without an internet connection. Whether the CP Plus has accepted the time is written to `/var/log/inetbox2mqtt/current`.
 
 To switch on the room heating, you must set `target_temp_room` to at least `5` and `heating_mode` to `eco` or `high`. These commands should be sent immediately after one another.
 
