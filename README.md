@@ -2,6 +2,26 @@
 
 ## Introduction
 
+Control a Truma Combi heater from the Victron GUI of a Raspberry Pi running Venus OS. This project emulates a Truma iNet Box, which is connected to the LIN bus of the Truma CP Plus control panel. It consists of two services:
+
+- **inetbox2mqtt**: communicates with the CP Plus and provides all settings and values via [MQTT](#mqtt-topics)
+- **truma-gui**: adds the heater to the [Victron GUI](#victron-gui), including temperature sensors and alarms
+
+<img src="doc/victron-gui-switches.png" alt="Heater controls in the Victron GUI" width="393">
+
+Alternatively, the heater can be controlled using a [Node-RED dashboard](#node-red-dashboard).
+
+### Tested Versions
+
+| **Venus OS** | **inetbox2mqtt** | **truma-gui** |
+|--------------|------------------|---------------|
+| v3.87 Large  | Yes              | Yes           |
+| v3.67 Large  | Yes              | Not tested, some of the controls were only added in v3.70 |
+
+All tests have been performed on a Raspberry Pi 3 B+ with a Truma Combi heater. The MQTT topics for the Aventa air conditioner have not been tested.
+
+### Background
+
 This is a fork of the original inetbox2mqtt Truma iNet Box emulator found at [https://github.com/mc0110/inetbox2mqtt](https://github.com/mc0110/inetbox2mqtt), created for the purpose of porting it to standard CPython.
 
 The original inetbox2mqtt was implemented in MicroPython and is intended to run on a dedicated microcontroller board such as an ESP32. Since some RV installations already run Victron Cerbo GX with Venus OS on a standard Raspberry Pi, it is beneficial to use the same platform to run inetbox2mqtt.
@@ -12,20 +32,13 @@ Since Venus OS manages its own network connectivity, all network configuration c
 
 The status LED functionality previously used for LIN bus debugging has also been disabled, as users can now access the log files directly.
 
-Two user interfaces for controlling the Truma Combi heater are available in the `venus-os` branch of the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository:
-
-- [Controls in the Victron GUI](#controls-in-the-victron-gui), which don't require Node-RED
-- A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md)
-
-That branch includes this repository as a submodule and provides an installation script for the complete setup, see [Complete Setup](#complete-setup).
-
 ## Prerequisites
 
-This setup has been tested on a Raspberry Pi 3 running the Victron Venus OS Large version with Node-RED enabled. This guide assumes you have a working Venus OS installation and are familiar with Victron Cerbo GX, Venus OS, and Node-RED concepts.
+This guide assumes you have a working installation of the Victron Venus OS Large version and are familiar with Victron Cerbo GX and Venus OS concepts. All required software is part of Venus OS Large. Node-RED is only required for the [Node-RED dashboard](#node-red-dashboard).
 
 It also assumes you have configured SSH root access to Venus OS.
 
-For general Venus OS Large and Node-RED setup instructions, visit [https://www.victronenergy.com/live/venus-os:large](https://www.victronenergy.com/live/venus-os:large).
+For general Venus OS Large setup instructions, visit [https://www.victronenergy.com/live/venus-os:large](https://www.victronenergy.com/live/venus-os:large).
 
 ## Hardware Setup
 
@@ -58,75 +71,58 @@ Further details are provided in the [original inetbox2mqtt electrics guide](doc/
 
 ## Installation
 
-Follow these steps for installation:
+> **Important:** Connect the LIN bus and the USB adapter only after calling the installation script. Venus OS would otherwise probe the adapter for Victron devices, which may hang the CP Plus.
 
-1. Clone this repository to `/data/inetbox2mqtt`.
+1. Enable **MQTT Access** via the Venus GUI at `http://<rpi_ip_address>` under **Settings > Integrations** (**Settings > Services** in the classic GUI).
 
-2. Create symbolic link for the service startup script:
-
-    ```bash
-    ln -s /data/inetbox2mqtt/service/inetbox2mqtt /opt/victronenergy/service/
-    ```
-
-3. Optional: use **sensor-daemon** from the `venus-os` branch of [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os)
-   to display the room and water temperatures in the Victron GUI V2 as well as VRM portal.
-   It reads the temperatures from the files under `/tmp/truma`.
-
-4. Create symbolic link to the udev rules file for ignoring FT232R_USB_UART devices. This prevents
-   Venus OS from automatically using the LIN bus serial port:
+2. Clone this repository to `/data/inetbox2mqtt`:
 
     ```bash
-    ln -s /data/inetbox2mqtt/etc/udev/rules.d/zz-serial-starter-override.rules /etc/udev/rules.d/
+    opkg update && opkg install git   # Only if git is missing
+    git clone https://github.com/microfarad-de/inetbox2mqtt.git /data/inetbox2mqtt
     ```
 
-   A firmware update removes this link. Therefore, also prevent Venus OS from probing unknown serial devices,
-   as this interferes with the LIN bus and may hang the CP Plus. The following link is preserved by a firmware update:
+3. Call the installation script:
 
     ```bash
-    mkdir -p /data/conf/serial-starter.d
-    ln -s /data/inetbox2mqtt/etc/serial-starter.d/ignore-unknown.conf /data/conf/serial-starter.d/
+    /data/inetbox2mqtt/install.sh
     ```
 
-   > **Note:** Victron RS485 cables (e.g. energy meters) and serial GPS receivers are no longer detected as long as this link exists. VE.Direct cables are not affected.
+    This script will perform the following actions:
+    - Install the services **inetbox2mqtt** and **truma-gui**
+    - Create the symbolic link `/etc/inetbox2mqtt` to the configuration file
+    - Prevent Venus OS from using the LIN bus adapter and from probing unknown serial devices
+    - Add [`gui-v2-keyboard.html`](etc/gui-v2-keyboard.html) to the web page of the Victron GUI V2, which prevents touch devices from opening the keyboard when tapping the temperature
+    - Add a call to itself to `/data/rcS.local`, which Venus OS executes upon every boot
 
-5. Create symbolic link to the inetbox2mqtt configuration file:
+    A Venus OS firmware update replaces the root file system and thus removes these changes, while the contents of `/data` are preserved. Calling the script upon every boot restores them automatically. It only changes what is missing, so it is safe to run it repeatedly. The output of the last boot is written to `/data/log/inetbox2mqtt-install.log`.
 
-    ```bash
-    ln -s /data/inetbox2mqtt/etc/inetbox2mqtt /etc/
-    ```
+    > **Note:** Victron RS485 cables (e.g. energy meters) and serial GPS receivers are no longer detected as long as `/data/conf/serial-starter.d/ignore-unknown.conf` exists. VE.Direct cables are not affected.
 
-6. Edit the configuration parameters in `/etc/inetbox2mqtt`:
-    - Use `localhost` and port `1883` for connecting to the local MQTT server provided by Venus OS.
+4. Connect the USB adapter and look up its name by calling `ls /dev/serial/by-id/`.
+
+5. Edit the configuration parameters in `/etc/inetbox2mqtt`:
     - Set the serial device path to your FTDI-compatible adapter, e.g.:
       `/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_00000000-if00-port0`
+    - Use `localhost` and port `1883` for connecting to the local MQTT server provided by Venus OS (default).
+    - Only if you already use the VRM instances 30, 31 or 40 for other temperature sensors or switches: change them in the `[gui]` section.
 
+6. Continue with the [Bring-Up](#bring-up).
 
-## Venus OS Configuration
+To update an existing installation, call:
 
-Before starting the inetbox2mqtt service, configure the following in Venus OS:
+```bash
+cd /data/inetbox2mqtt
+git pull
+./install.sh
+svc -t /service/inetbox2mqtt /service/truma-gui
+```
 
-1. Enable MQTT access via the Venus GUI at `http://<rpi_ip_address>` under **Settings > Services**.
+If you already use [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os), then follow its installation instructions instead. It includes this repository as a submodule and calls the above installation script.
 
-> **Note:** A Venus OS firmware update replaces the root file system and thus removes the symbolic links created above, while the contents of `/data` are preserved.
+## Victron GUI
 
-## Complete Setup
-
-The `venus-os` branch of the repository [microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) contains the complete setup of an RV running Venus OS and includes this repository as a submodule.
-In addition to inetbox2mqtt, it provides:
-
-- [Controls in the Victron GUI](#controls-in-the-victron-gui) for the Truma Combi heater
-- A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater, a fridge controller and for displaying the energy and environment data
-- Room and water temperatures in the Victron GUI V2 and the VRM portal
-- An installation script, which applies all of the above changes and restores them automatically following a firmware update
-
-Follow the installation instructions of that branch instead of the ones above if you want to use the complete setup.
-In this case, `/data/inetbox2mqtt` is a symbolic link to the submodule.
-
-## Controls in the Victron GUI
-
-[`heater-daemon`](https://github.com/microfarad-de/nastia-server/blob/venus-os/sbin/heater-daemon) from the `venus-os` branch of [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) adds the heater to the **Switches** tab of the Victron GUI V2. It communicates with inetbox2mqtt via the [MQTT topics](#mqtt-topics) below and doesn't require Node-RED. It has been tested with Venus OS v3.87.
-
-<img src="doc/victron-gui-switches.png" alt="Heater controls in the Victron GUI" width="393">
+**truma-gui** adds the heater to the **Switches** tab of the Victron GUI V2:
 
 | **Control** | **Settings** | **Additional information** |
 |-------------|--------------|----------------------------|
@@ -140,12 +136,22 @@ In this case, `/data/inetbox2mqtt` is a symbolic link to the submodule.
 - The color of the title shows whether the CP Plus has confirmed the new setting: orange = not confirmed yet, green = confirmed, red = not applied.
 - An error of the heater or a lost connection creates an alarm in the Victron GUI, which clears itself once the problem is resolved.
 - The controls are hidden while the heater is not connected.
+- The room and water temperatures are also available as the temperature sensors **Indoor** and **Water**, including the VRM portal.
+- **truma-gui** communicates with inetbox2mqtt via the [MQTT topics](#mqtt-topics) and uses the same configuration file. Its log is available by calling:
+
+    ```bash
+    cat /var/log/truma-gui/current | tai64nlocal
+    ```
+
+## Node-RED Dashboard
+
+As an alternative or in addition to the Victron GUI, the heater can be controlled using a [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md). It is part of the `venus-os` branch of the repository [microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os), which contains the complete setup of an RV running Venus OS, including a fridge controller and the display of energy and environment data.
 
 ## Bring-Up
 
-Once the hardware is connected, you will need to pair the Truma CP Plus control panel with the new setup.
+Once the USB adapter is connected and configured, you will need to pair the Truma CP Plus control panel with the new setup.
 
-1. Reboot the Raspberry Pi by calling `reboot`. This is required for the changes in `/opt/victronenergy/service/` to take effect.
+1. Reboot the Raspberry Pi by calling `reboot`. This is required for the protection of the LIN bus adapter to take full effect.
 
 2. Stop the inetbox2mqtt service:
 
@@ -193,7 +199,7 @@ Once the hardware is connected, you will need to pair the Truma CP Plus control 
 
 ## MQTT Topics
 
-The `truma` part of all topics can be changed using the `topic` parameter in `/etc/inetbox2mqtt`. In this case, the topics in other applications such as Node-RED must be changed accordingly.
+The `truma` part of all topics can be changed using the `topic` parameter in `/etc/inetbox2mqtt`, which also applies to **truma-gui**. In this case, the topics in other applications such as Node-RED must be changed accordingly.
 
 The `service/truma/control_status/#` topics can be subscribed to. They include the current status of the CP Plus and Truma Combi systems.
 All values received from the CP Plus are retained, thus the last known values are received immediately upon subscribing.
@@ -206,18 +212,18 @@ If your heater is off and you send a set command or use an input on the CP Plus,
 | `service/truma/control_status/#` |  | Subscribe to all status entries |
 | `service/truma/control_status/alive` | `ON`, `OFF` | Connection status |
 | `service/truma/control_status/clock` | `hh:mm` | CP Plus time |
-| `service/truma/control_status/current_temp_room` | Temperature in °C (`0`, `5–30°C`) | Current room temperature |
+| `service/truma/control_status/current_temp_room` | Temperature in °C | Current room temperature |
 | `service/truma/control_status/target_temp_room` | Temperature in °C (`0`, `5–30°C`) | Target room temperature |
-| `service/truma/control_status/current_temp_water` | Temperature in °C (`0–70°C`) | Current water temperature |
+| `service/truma/control_status/current_temp_water` | Temperature in °C | Current water temperature |
 | `service/truma/control_status/target_temp_water` | `0`, `40`, `60`, `200` | Target water temperature |
-| `service/truma/control_status/energy_mix` | `gas`, `mix`, `electricity` | Heater mode of operation |
+| `service/truma/control_status/energy_mix` | `none`, `gas`, `mix`, `electricity` | Heater mode of operation |
 | `service/truma/control_status/el_power_level` | `0`, `900`, `1800` | Max electric power consumption |
 | `service/truma/control_status/heating_mode` | `off`, `eco`, `high` | Fan speed |
 | `service/truma/control_status/aircon_operating_mode` | `off`, `vent`, `cool`, `hot`, `auto` | Aircon operating mode |
 | `service/truma/control_status/aircon_vent_mode` | `low`, `mid`, `high`, `night`, `auto` | Aircon ventilator mode |
 | `service/truma/control_status/target_temp_aircon` | Temperature in °C (`16–30°C`) | Target aircon temperature |
 | `service/truma/control_status/operating_status` | `Off`, `WARNING`, `start/cool down`, `On(5)`, `On(6)`, `On(7)` | Heater operating status |
-| `service/truma/control_status/error_code` | `0–xx` | Truma error codes |
+| `service/truma/control_status/error_code` | `0` = no error | Truma error codes, e.g. `7` = 230 V disconnected, `8` or `17` = gas interrupted |
 
 ### Set Topics
 
@@ -226,7 +232,7 @@ To set values, you must use the corresponding set topics. The list of set topics
 | **Set Topic** | **Payload** | **Function** |
 |---------------|-------------|--------------|
 | `service/truma/set/target_temp_room` | Temperature in °C (`0`, `5–30°C`) | Set target room temperature |
-| `service/truma/set/target_temp_water` | `0`, `40`, `60`, `200` | Set target water temperature (`0 = off`, `40 = eco`, `60 = high`, `200 = boost`) |
+| `service/truma/set/target_temp_water` | `0`, `40`, `60`, `200` | Set target water temperature (`0 = off`, `40 = eco`, `60 = hot`, `200 = boost`) |
 | `service/truma/set/energy_mix` | `gas`, `mix`, `electricity` | Set mode of operation |
 | `service/truma/set/el_power_level` | `0`, `900`, `1800` | Set max electric power consumption |
 | `service/truma/set/heating_mode` | `off`, `eco`, `high` | Set fan speed (`off` is only accepted if room heater is off) |
@@ -238,7 +244,7 @@ To set values, you must use the corresponding set topics. The list of set topics
 
 Invalid commands, e.g. temperatures outside of the ranges above, are rejected and logged as errors in `/var/log/inetbox2mqtt/current`.
 
-The status topics only show values reported by the CP Plus. A command is thus not reflected until the CP Plus has confirmed it, which usually takes a few seconds.
+The status topics only show values reported by the CP Plus. A command is thus not reflected until the CP Plus has confirmed it, which usually takes between 5 and 20 seconds.
 
 Following a restart of the service, commands are held back until the first status report has been received from the CP Plus, but no longer than 2 minutes.
 

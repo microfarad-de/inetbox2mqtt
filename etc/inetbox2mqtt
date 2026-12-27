@@ -12,6 +12,13 @@ topic    =
 #device = /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_00000000-if00-port0
 device = /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0
 
+[gui]
+# Unique numbers (VRM instances) of the devices created by truma-gui, change them
+# if they are already used by another switch or temperature sensor
+switch_instance = 40
+indoor_instance = 30
+water_instance  = 31
+
 [logging]
 lin_debug  = 0
 inet_debug = 0
