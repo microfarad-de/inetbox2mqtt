@@ -12,8 +12,12 @@ Since Venus OS manages its own network connectivity, all network configuration c
 
 The status LED functionality previously used for LIN bus debugging has also been disabled, as users can now access the log files directly.
 
-A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater is available in the `venus-os` branch of the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository.
-It includes this repository as a submodule and provides an installation script for the complete setup, see [Complete Setup](#complete-setup).
+Two user interfaces for controlling the Truma Combi heater are available in the `venus-os` branch of the [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) repository:
+
+- [Controls in the Victron GUI](#controls-in-the-victron-gui), which don't require Node-RED
+- A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md)
+
+That branch includes this repository as a submodule and provides an installation script for the complete setup, see [Complete Setup](#complete-setup).
 
 ## Prerequisites
 
@@ -110,12 +114,32 @@ Before starting the inetbox2mqtt service, configure the following in Venus OS:
 The `venus-os` branch of the repository [microfarad-de/nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) contains the complete setup of an RV running Venus OS and includes this repository as a submodule.
 In addition to inetbox2mqtt, it provides:
 
+- [Controls in the Victron GUI](#controls-in-the-victron-gui) for the Truma Combi heater
 - A [Node-RED dashboard](https://github.com/microfarad-de/nastia-server/blob/venus-os/node-red/README.md) for controlling the Truma Combi heater, a fridge controller and for displaying the energy and environment data
 - Room and water temperatures in the Victron GUI V2 and the VRM portal
 - An installation script, which applies all of the above changes and restores them automatically following a firmware update
 
 Follow the installation instructions of that branch instead of the ones above if you want to use the complete setup.
 In this case, `/data/inetbox2mqtt` is a symbolic link to the submodule.
+
+## Controls in the Victron GUI
+
+[`heater-daemon`](https://github.com/microfarad-de/nastia-server/blob/venus-os/sbin/heater-daemon) from the `venus-os` branch of [nastia-server](https://github.com/microfarad-de/nastia-server/tree/venus-os) adds the heater to the **Switches** tab of the Victron GUI V2. It communicates with inetbox2mqtt via the [MQTT topics](#mqtt-topics) below and doesn't require Node-RED. It has been tested with Venus OS v3.87.
+
+<img src="doc/victron-gui-switches.png" alt="Heater controls in the Victron GUI" width="393">
+
+| **Control** | **Settings** | **Additional information** |
+|-------------|--------------|----------------------------|
+| Heating | Off, 1 = eco, 2 = high | |
+| Room temperature | 5–30°C, adjusted using the − and + buttons | Current room temperature |
+| Water | Off, 1 = eco (40°C), 2 = hot (60°C) | Current water temperature |
+| Energy | Gas, Electric 1/2, Mix 1/2 (1 = 900 W, 2 = 1800 W) | |
+| Status | Read-only | `OK` or the error message |
+
+- A new setting is sent 3 seconds after the last change. While the heating is off, the room temperature is only remembered and sent when turning it on.
+- The color of the title shows whether the CP Plus has confirmed the new setting: orange = not confirmed yet, green = confirmed, red = not applied.
+- An error of the heater or a lost connection creates an alarm in the Victron GUI, which clears itself once the problem is resolved.
+- The controls are hidden while the heater is not connected.
 
 ## Bring-Up
 
