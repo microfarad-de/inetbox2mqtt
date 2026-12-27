@@ -1,0 +1,1843 @@
+# LIN traffic, < received and > sent by inetbox2mqtt, recorded by tools/record_lin.py
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 03 05 b9 00 1f 00 00 ff 1f
+< 00 55 7d
+> 03 02 f9 00 ff ff ff ff 01
+< 03 02 f9 00 ff ff ff ff 01
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 03 10 29 bb 00 1f 00 1e ca
+< 00 55 3c 03 21 00 00 22 ff ff ff b9
+< 00 55 3c 03 22 54 01 0a 15 00 57 0f
+< 00 55 3c 03 23 14 1d 00 01 01 00 a6
+< 00 55 3c 03 24 00 01 00 00 00 00 d7
+< 00 55 3c 03 25 00 00 00 00 00 00 d7
+< 00 55 3c 03 26 00 00 00 00 00 00 d6
+< 00 55 7d
+> 03 01 fb ff ff ff ff ff 00
+< 03 01 fb ff ff ff ff ff 00
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c ff ff ff ff ff ff ff ff 00
+< 00 55 7d
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 03 05 b9 00 1f 00 00 ff 1f
+< 00 55 7d
+> 03 02 f9 00 ff ff ff ff 01
+< 03 02 f9 00 ff ff ff ff 01
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 03 10 29 bb 00 1f 00 1e ca
+< 00 55 3c 03 21 00 00 22 ff ff ff b9
+< 00 55 3c 03 22 54 01 14 33 00 a1 9c
+< 00 55 3c 03 23 7c 0b 01 00 00 00 51
+< 00 55 3c 03 24 00 00 00 00 01 01 d6
+< 00 55 3c 03 25 9e 0c 7c 0b 05 00 a0
+< 00 55 3c 03 26 00 00 00 00 00 00 d6
+< 00 55 7d
+> 03 01 fb ff ff ff ff ff 00
+< 03 01 fb ff ff ff ff ff 00
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c ff ff ff ff ff ff ff ff 00
+< 00 55 7d
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c cb c8 28 12 01 f0 0f 52
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7c bb c8 28 12 01 f0 0f 62
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 03 05 b9 00 1f 00 00 ff 1f
+< 00 55 7d
+> 03 02 f9 00 ff ff ff ff 01
+< 03 02 f9 00 ff ff ff ff 01
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 03 10 29 bb 00 1f 00 1e ca
+< 00 55 3c 03 21 00 00 22 ff ff ff b9
+< 00 55 3c 03 22 54 01 0a 15 00 56 10
+< 00 55 3c 03 23 14 1e 00 01 01 00 a5
+< 00 55 3c 03 24 00 01 00 00 00 00 d7
+< 00 55 3c 03 25 00 00 00 00 00 00 d7
+< 00 55 3c 03 26 00 00 00 00 00 00 d6
+< 00 55 7d
+> 03 01 fb ff ff ff ff ff 00
+< 03 01 fb ff ff ff ff ff 00
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c ff ff ff ff ff ff ff ff 00
+< 00 55 7d
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 01 06 b8 40 03 01 00 ff fb
+< 00 55 7d 01 06 f8 01 02 00 ff 05 f7
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 00 17 46 40 03 27
+< 00 55 7d 01 06 f2 17 46 40 03 2a 3b
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87
+< 03 06 f2 17 46 00 1f 00 87
+< 00 55 20 7c ab aa fa 00 b1 e0 0f 70
+< 00 55 61 7d bb c8 28 12 01 f0 0f 61
+< 00 55 e2 83 50 10 04 ff ff ff ff 35
+< 00 55 3c 7f 06 b2 23 17 46 40 03 04
+< 00 55 7d 01 06 f2 02 00 00 00 00 04
+< 00 55 d8
+> fe ff ff ff ff ff ff ff 28
+< fe ff ff ff ff ff ff ff 28
+< 00 55 3c 7f 06 b2 00 17 46 00 1f 4b
+< 00 55 7d
+> 03 06 f2 17 46 00 1f 00 87

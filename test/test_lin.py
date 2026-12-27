@@ -1,0 +1,232 @@
+"""LIN protocol, including the replay of recorded traffic"""
+import glob
+import os
+
+import pytest
+
+import cp_plus
+from conftest import TEST
+from cp_plus import (ANSWER_FINALIZED, ANSWER_HEARTBEAT, ANSWER_IDLE, ANSWER_SCAN, FINALIZE, HEARTBEAT, ID_CLOCK,
+                     ID_COUNTER, ID_HEATER, ID_TIMER, IDENTIFY, INITIALIZE, POLL, RESPONSE, SCAN, frame)
+
+
+# ---- Recorded traffic
+
+def read_trace(name):
+    """Return [(direction, data)], '<' has been received and '>' sent by inetbox2mqtt"""
+    with open(name) as f:
+        return [(line[0], frame(line[1:])) for line in f if line[0] in '<>']
+
+
+TRACES = sorted(glob.glob(os.path.join(TEST, 'traces/*.txt')))
+
+
+@pytest.mark.parametrize('name', TRACES, ids=[os.path.basename(n) for n in TRACES])
+def test_replay(box, name):
+    """The answers must be the same as those which have been accepted by the real CP Plus"""
+    trace, answers = read_trace(name), 0
+    for i, (direction, data) in enumerate(trace):
+        if direction == '<':
+            answer = box.exchange(data)
+            expected = trace[i + 1][1] if i + 1 < len(trace) and trace[i + 1][0] == '>' else b''
+            assert answer == expected, f'frame {i}: {data.hex(" ")}'
+            answers += bool(answer)
+    assert answers > 100
+    box.publish()
+    assert box.status['alive'] == 'ON'
+    assert (box.status['target_temp_room'], box.status['heating_mode'], box.status['energy_mix']) == ('21.0', 'eco', 'gas')
+    assert 15 < float(box.status['current_temp_room']) < 25 and 30 < float(box.status['current_temp_water']) < 70
+
+
+def test_simulator_matches_recording(box):
+    """The simulated CP Plus must send exactly the same status frames as the real one"""
+    recorded = {data for name in TRACES for direction, data in read_trace(name) if direction == '<'}
+    sent, exchange = [], box.exchange
+    box.exchange = lambda data, *duration: (sent.append(data), exchange(data, *duration))[1]
+    values = set()
+    # Decode the recorded buffers independently of inetbox2mqtt
+    for name in TRACES:
+        part = []
+        for direction, data in read_trace(name):
+            if direction == '<' and data[:4] == frame('00553c03') and 0x21 <= data[4] <= 0x26:
+                part = [] if data[4] == 0x21 else part
+                part.append(data[5:11])
+                if data[4] == 0x26:
+                    values.add(b''.join(part))
+    heater = [v for v in values if v[8:10] == ID_HEATER]
+    clock  = [v for v in values if v[8:10] == ID_CLOCK]
+    assert heater and clock
+    for v in heater:
+        number = lambda i: int.from_bytes(v[i:i + 2], 'little')
+        box.cp.heater.update(room=cp_plus.celsius(number(12)), water=cp_plus.celsius(number(18)),
+                             measured_water=cp_plus.celsius(number(24)), measured_room=cp_plus.celsius(number(26)), status=v[28])
+        assert box.cp.report(ID_HEATER)
+    for v in clock:
+        box.cp.time = v[12], v[13]
+        assert box.cp.report(ID_CLOCK)
+    box.cp.cycle(9)
+    unknown = {d.hex(' ') for d in sent} - {d.hex(' ') for d in recorded}
+    assert unknown == set()
+
+
+# ---- Regular operation
+
+def test_registration(box):
+    assert (box.cp.send(IDENTIFY), box.cp.send(RESPONSE)) == (b'', ANSWER_SCAN)
+    assert (box.cp.send(INITIALIZE), box.cp.send(RESPONSE)) == (b'', ANSWER_SCAN)
+    assert (box.cp.send(FINALIZE), box.cp.send(RESPONSE)) == (b'', ANSWER_FINALIZED)
+
+
+def test_regular_cycles(box):
+    box.cp.cycle(200)
+    assert box.cp.answers == 200 and box.cp.requests == 0 and box.cp.uploads == []
+
+
+def test_never_answers_without_request(box):
+    """Two devices answering at the same time would disturb the bus"""
+    for data in (*cp_plus.BROADCAST, *(f for pair in cp_plus.OTHERS for f in pair), RESPONSE, cp_plus.SLEEP):
+        assert box.cp.send(data) == b''
+
+
+def test_all_heater_values(box):
+    box.start(room=19.5, mode='high', water=60, energy='mix', power=1800, measured_room=18.3, measured_water=41.2, status=1, error=7)
+    assert {k: v for k, v in box.status.items() if k != 'alive'} == {
+        'target_temp_room': '19.5', 'heating_mode': 'high', 'target_temp_water': '60.0', 'energy_mix': 'mix',
+        'el_power_level': '1800', 'current_temp_room': '18.3', 'current_temp_water': '41.2', 'operating_status': 'WARNING',
+        'error_code': '7'}
+
+
+def test_clock_and_other_buffers(box):
+    box.cp.time = 7, 5
+    assert box.cp.report(ID_CLOCK)
+    assert box.publish()['clock'] == '07:05'
+    assert box.cp.report(ID_COUNTER) and box.cp.report(b'\x99\x99')
+    box.publish()
+
+
+def test_only_changed_values_are_published_again(box):
+    box.start()
+    assert box.publish() == {}
+    assert box.cp.report()
+    assert 'target_temp_room' in box.publish()  # Published upon each report
+
+
+def test_alive(box):
+    assert 'alive' not in box.publish()
+    box.cp.cycle(30)
+    assert box.publish()['alive'] == 'ON'
+    box.cp.online = False
+    box.run(9)
+    box.run(10)
+    assert box.status['alive'] == 'OFF'
+    box.cp.online = True
+    box.run(1)
+    assert box.status['alive'] == 'ON'
+
+
+# ---- Faults
+
+@pytest.mark.time_limit(10)
+@pytest.mark.parametrize('length', range(1, 12))
+def test_truncated_frame(box, length):
+    """An incomplete frame used to block the complete service"""
+    box.exchange(frame(HEARTBEAT)[:length])
+    box.wait(1)
+    assert box.serial.longest_wait <= 0.2, 'blocked for too long'
+    box.cp.expect(HEARTBEAT, ANSWER_HEARTBEAT)
+    assert box.cp.send(POLL) == ANSWER_IDLE
+
+
+@pytest.mark.time_limit(10)
+def test_noise(box):
+    for noise in ('ff', '00', '0000', '55', '0055', '005500', 'ffffffffffffffffffffffff', '005555', '00ff0055ff'):
+        box.exchange(frame(noise))
+        box.wait(1)
+        box.cp.expect(HEARTBEAT, ANSWER_HEARTBEAT)
+    assert box.cp.send(POLL) == ANSWER_IDLE and box.publish().get('alive') == 'ON'
+
+
+def test_frame_arriving_byte_by_byte(box):
+    """The timeout must be long enough for the remaining bytes, simulated by data arriving while reading"""
+    data, read = frame(HEARTBEAT), box.serial.read
+
+    def slow(size=1):
+        while box.serial.in_waiting < size and rest:
+            box.serial.received.append(rest.pop(0))
+            box.clock.now += cp_plus.BYTE_TIME
+        return read(size)
+    rest = list(data[2:])
+    box.serial.read = slow
+    box.exchange(data[:2])
+    box.serial.read = read
+    assert box.cp.send(RESPONSE) == ANSWER_HEARTBEAT
+
+
+def test_sync_bytes_within_the_data(box):
+    """Seen on a real CP Plus: the checksum of a status buffer was 55, preceded by 00"""
+    box.start()
+    for minute in range(60):
+        box.cp.time = 20, minute
+        assert box.cp.report(ID_CLOCK)
+        assert box.publish()['clock'] == f'20:{minute:02}'
+        box.cp.expect(SCAN, ANSWER_SCAN)
+
+
+def test_echo_is_ignored(box):
+    """Same behavior with and without the echo of the LIN adapter"""
+    box.cp.echo = False
+    box.start()
+    box.cp.cycle(20)
+    box.set('target_temp_room', 18)
+    box.run(20)
+    assert box.status['target_temp_room'] == '18.0' and len(box.cp.uploads) == 2
+
+
+def test_wrong_preamble_is_ignored(box):
+    box.start(room=20)
+    box.cp.heater['room'] = 25
+
+    def damage(frames):
+        return [frames[0], bytes.fromhex('00553c0321010022ffffffb8'), *frames[2:]]
+    assert not box.cp.report(damage=damage)
+    assert box.publish() == {}
+
+
+@pytest.mark.xfail(strict=True, reason='lin.py does not verify the checksum of received frames')
+@pytest.mark.parametrize('number', [3, 4, 5])
+def test_damaged_status_is_ignored(box, number):
+    box.start()
+
+    def damage(frames):
+        bad = bytearray(frames[number])
+        bad[5] ^= 0x10
+        return [*frames[:number], bytes(bad), *frames[number + 1:]]
+    before = dict(box.status)
+    box.cp.report(damage=damage)
+    box.publish()
+    assert box.status == before
+
+
+@pytest.mark.xfail(strict=True, reason='lin.py combines the frames of different status buffers if one is missing')
+def test_status_with_missing_frame_is_ignored(box):
+    box.start(room=20)
+    box.cp.time = 9, 30
+    # The third frame gets lost, thus it would be taken from the preceding heater status
+    box.cp.report(ID_CLOCK, damage=lambda frames: [f for i, f in enumerate(frames) if i != 3])
+    assert 'clock' not in box.publish()
+
+
+@pytest.mark.xfail(strict=True, reason='lin.py drops the last frame, which contains the upper byte of the error code')
+@pytest.mark.parametrize('error, text', [(0x0207, '207'), (0x0511, '517')])
+def test_error_codes_above_255(box, error, text):
+    box.start(error=error)
+    assert box.status['error_code'] == text
+
+
+@pytest.mark.xfail(strict=True, reason='lin.py drops the last frame, which contains the timer settings')
+def test_timer(box):
+    payload = bytearray(26)
+    payload[21:26] = 1, 15, 6, 45, 21
+    box.cp.transfer(ID_TIMER, bytes(payload))
+    s = box.publish()
+    assert [s[f'timer_{k}'] for k in ('active', 'start_hours', 'start_minutes', 'stop_hours', 'stop_minutes')] == [1, 6, 15, 21, 45]

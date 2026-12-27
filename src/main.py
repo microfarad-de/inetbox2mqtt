@@ -60,6 +60,16 @@ retained = set()  # Status keys which have been published as retained messages
 REL_NO = "3.0.0"
 
 
+# Interval for publishing the changed values in seconds
+UPDATE_INTERVAL = 10
+
+# Delay before connecting to the MQTT broker in seconds, ensures a successful connection after boot
+CONNECT_DELAY = 20
+
+# Directory containing the current values for use by other scripts
+VALUE_DIR = "/tmp/truma"
+
+
 # MQTT topic prefixes, set in run() according to the topic parameter in the configuration file
 SET_PREFIX = ""
 STA_PREFIX = ""
@@ -100,9 +110,8 @@ async def conn_callback(client):
 
 # Write a key-value pair to a file in the tmp folder for use by other scripts
 def write_to_file(key, value):
-    dir_path = "/tmp/truma"
-    os.makedirs(dir_path, exist_ok=True)
-    file_path = os.path.join(dir_path, key)
+    os.makedirs(VALUE_DIR, exist_ok=True)
+    file_path = os.path.join(VALUE_DIR, key)
     with open(file_path, 'w') as f:
         f.write(str(value) + '\n')
 
@@ -112,7 +121,7 @@ def write_to_file(key, value):
 def delete_files():
     for key in lin.app.STATUS_CONVERSION_FUNCTIONS.keys():
         try:
-            os.remove(os.path.join("/tmp/truma", key))
+            os.remove(os.path.join(VALUE_DIR, key))
         except FileNotFoundError:
             pass
 
@@ -127,7 +136,7 @@ async def main():
     i = 0
     wd = False
     while True:
-        await asyncio.sleep(10)     # Set the update interval (seconds)
+        await asyncio.sleep(UPDATE_INTERVAL)
         s = lin.app.get_all(True)
 
         for key in s.keys():
@@ -174,8 +183,7 @@ async def ctrl_loop():
     a=asyncio.create_task(main())
     b=asyncio.create_task(lin_loop())
 
-    # Delay to ensure successful MQTT connect after boot
-    await asyncio.sleep(20)
+    await asyncio.sleep(CONNECT_DELAY)
     asyncio.create_task(connect.client.connect())
 
     while True:
