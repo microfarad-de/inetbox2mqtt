@@ -72,7 +72,7 @@ class FakeSerial:
 
 def fresh(*names):
     """Import modules again, since they keep their state in class attributes"""
-    for name in ('main', 'lin', 'inetboxapp', 'conversions', 'tools', 'connect', 'mqtt_async2'):
+    for name in ('main', 'lin', 'inetboxapp', 'clock','conversions', 'tools', 'connect', 'mqtt_async2'):
         sys.modules.pop(name, None)
     return [importlib.import_module(name) for name in names]
 

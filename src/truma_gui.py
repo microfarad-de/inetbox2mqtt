@@ -76,9 +76,11 @@ DISCONNECT_TIME = 60
 
 # Error codes of the heater, same messages as in the Node-RED dashboard
 ERRORS = {
-    7:  '230V disconnect!',
-    8:  'Gas interrupted!',  # In mix mode
-    17: 'Gas interrupted!',
+    407: '230V disconnect!',
+    408: 'Gas interrupted!',  # In mix mode
+    507: 'Gas interrupted!',
+    516: 'Gas interrupted!',
+    517: 'Gas interrupted!',
 }
 ERROR_UNKNOWN      = 'Error code: {}'
 ERROR_DISCONNECTED = 'Connection lost!'

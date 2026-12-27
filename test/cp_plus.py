@@ -5,7 +5,8 @@ traces/combi_idle.txt. This file deliberately doesn't use any code of inetbox2mq
 errors in the protocol implementation would remain undetected.
 
 Not covered by the recording and thus only based on the protocol documentation: registration,
-upload of settings, aircon.
+upload of settings, aircon, timer. The format for setting the clock and the timer fields correspond to
+https://github.com/Fabian-Schmidt/esphome-truma_inetbox.
 """
 import struct
 
@@ -16,7 +17,7 @@ PREAMBLE   = bytes.fromhex('000022ffffff5401')
 # Identifiers of the status buffers
 ID_HEATER, ID_TIMER, ID_CLOCK, ID_COUNTER, ID_AIRCON = (
     bytes.fromhex(x) for x in ('1433', '183d', '0a15', '020d', '1235'))
-ID_WRITE_HEATER, ID_WRITE_AIRCON = bytes.fromhex('0c32'), bytes.fromhex('0c34')
+ID_WRITE_HEATER, ID_WRITE_AIRCON, ID_WRITE_CLOCK = (bytes.fromhex(x) for x in ('0c32', '0c34', '0a14'))
 
 POLL        = '0055d8'
 RESPONSE    = '00557d'                               # Another device is supposed to answer
@@ -88,8 +89,9 @@ class CpPlus:
         self.heater = dict(room=21.0, mode='eco', water=0, energy='gas', power=0,
                            measured_room=21.0, measured_water=50.0, status=5, error=0)
         self.aircon = dict(mode='off', fan='mid', temp=22.0)
-        self.time   = (20, 29)
-        self.uploads, self.aircon_uploads = [], []   # Everything received from inetbox2mqtt
+        self.time   = (20, 29)   # Doesn't advance by itself
+        self.clock_mode, self.clock_source = 0, 1    # 24h, set by the user
+        self.uploads, self.aircon_uploads, self.clock_uploads = [], [], []   # Everything received from inetbox2mqtt
         self.answers  = 0        # Number of answered polls
         self.requests = 0        # Number of upload requests
         self.errors   = []       # Protocol violations by inetbox2mqtt
@@ -136,7 +138,7 @@ class CpPlus:
                                h['power'], energy, energy, temp(h['measured_water']), temp(h['measured_room']),
                                h['status'], h['error'])
         if identifier == ID_CLOCK:
-            return bytes([0, 0, *self.time, 0, 1, 1, 0, 0, 1]) + bytes(16)
+            return bytes([0, 0, *self.time, 0, 1, 1, 0, self.clock_mode, self.clock_source]) + bytes(16)
         if identifier == ID_AIRCON:
             a = self.aircon
             return struct.pack('<BBBBBBH18x', 0, 0, AC_MODES[a['mode']], 0, AC_FANS[a['fan']], 0, temp(a['temp']))
@@ -192,6 +194,17 @@ class CpPlus:
             new = dict(mode=name_of(AC_MODES, mode), fan=name_of(AC_FANS, fan), temp=celsius(temperature))
             self.aircon_uploads.append(new)
             return self.apply(self.aircon, new, ID_AIRCON)
+        if identifier == ID_WRITE_CLOCK:
+            hour, minute, second, one, one2, zero, mode = data[2:9]
+            if hour > 23 or minute > 59 or second > 59 or (one, one2, zero) != (1, 1, 0) or any(data[9:]):
+                return error('invalid clock message')
+            if mode != self.clock_mode:
+                return error('the display mode of the clock would be changed')
+            self.clock_uploads.append((hour, minute, second))
+            if self.behavior != 'ignore':
+                self.time, self.clock_source = (hour, minute), 2
+            self.reports.append((10, ID_CLOCK))
+            return hour, minute, second
         return error('unknown buffer')
 
     def apply(self, target, new, identifier):

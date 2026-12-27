@@ -34,6 +34,7 @@ import sys
 import logging
 import asyncio
 from lin import Lin
+from clock import ClockSync, local_clock
 import serial as pyserial
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -195,11 +196,28 @@ async def connect_mqtt():
         await asyncio.sleep(CONNECT_INTERVAL)
 
 
+# Read the configuration of the CP Plus clock, return the task for setting it automatically if enabled
+# The section might be missing in existing configuration files
+def init_clock():
+    get = lambda key, default: connect.config.get("clock", key, fallback="").strip() or default
+    try:
+        lin.app.local_time = local_clock(get("time_zone", ""))
+        if connect.config.getboolean("clock", "sync", fallback=False):
+            log.info("The clock of the CP Plus is set automatically")
+            return ClockSync(lin.app, lin.app.local_time, get("ntp_server", "pool.ntp.org"))
+    except ValueError as e:
+        log.error(f"Invalid clock configuration, not setting it automatically: {e}")
+    return None
+
+
 async def ctrl_loop():
     delete_files()
 
     a=asyncio.create_task(main())
     b=asyncio.create_task(lin_loop())
+    clock_sync=init_clock()
+    if clock_sync:
+        d=asyncio.create_task(clock_sync.run())
 
     await asyncio.sleep(CONNECT_DELAY)
     c=asyncio.create_task(connect_mqtt())

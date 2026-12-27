@@ -100,6 +100,7 @@ class InetboxApp:
 
     STATUS_BUFFER_HEADER_WRITE_STATUS = bytes([0x0C, 0x32])
     STATUS_BUFFER_HEADER_WRITE_02_STATUS = bytes([0x0C, 0x34]) #Aventa Aircon Write
+    STATUS_BUFFER_HEADER_WRITE_CLOCK = bytes([0x0A, 0x14])
 
 
 # Problem is, that micropython doesn't hold the correct order of the keys (like CPython > 3.7)
@@ -163,28 +164,18 @@ class InetboxApp:
                    1: ["dummy", 1, False],
                    2: ["checksum", 1, False],
                    3: ["timer_target_temp_room", 2, True],
-                   4: ["timer_unknown2", 1, False],
-                   5: ["timer_unknown3", 1, False],
-                   6: ["timer_unknown4", 1, False],
-                   7: ["timer_unknown5", 1, False],
-                   8: ["timer_target_temp_water", 2, True],
-                   9: ["timer_unknown6", 1, False],
-                  10: ["timer_unknown7", 1, False],
-                  11: ["timer_unknown8", 1, False],
-                  12: ["timer_unknown9", 1, False],
-                  13: ["timer_unknown10", 2, False],
-                  14: ["timer_unknown11", 2, False],
-                  15: ["timer_unknown12", 1, False],
-                  16: ["timer_unknown13", 1, False],
-                  17: ["timer_unknown14", 1, False],
-                  18: ["timer_unknown15", 1, False],
-                  19: ["timer_unknown16", 1, False],
-                  20: ["timer_unknown17", 1, False],
-                  21: ["timer_active", 1, True],
-                  22: ["timer_start_minutes", 1, True],
-                  23: ["timer_start_hours", 1, True],
-                  24: ["timer_stop_minutes", 1, True],
-                  25: ["timer_stop_hours", 1, True]
+                   4: ["timer_heating_mode", 2, False],
+                   5: ["timer_el_power_level", 2, False],
+                   6: ["timer_target_temp_water", 2, True],
+                   7: ["timer_el_power_level", 2, False],
+                   8: ["timer_energy_mix", 1, False],
+                   9: ["timer_energy_mix", 1, False],
+                  10: ["timer_unknown", 7, False],
+                  11: ["timer_active", 1, True],
+                  12: ["timer_start_minutes", 1, True],
+                  13: ["timer_start_hours", 1, True],
+                  14: ["timer_stop_minutes", 1, True],
+                  15: ["timer_stop_hours", 1, True]
         },
         STATUS_BUFFER_HEADER_02: {
             # mapping-table: key, subject, byte-len, storage
@@ -195,7 +186,11 @@ class InetboxApp:
                     1: ["dummy", 1, False],
                     2: ["checksum", 1, False],
                     3: ["clock", 2, True],
-                    4: ["display", 22, False]
+                    4: ["clock_seconds", 1, False],
+                    5: ["display", 3, False],
+                    6: ["clock_mode", 1, True],
+                    7: ["clock_source", 1, False],  # 1: set by the user, 2: set by a message
+                    8: ["display", 16, False]
         },
         STATUS_BUFFER_HEADER_04: {
             # mapping-table: key, subject, byte-len, storage
@@ -254,23 +249,15 @@ class InetboxApp:
         "current_temp_water": (cnv.temp_code_to_string, None),
         "operating_status": (cnv.operating_status_to_string, None),
         "error_code": (cnv.error_code_to_string, None),
-        "timer_target_temp_room": (
-            cnv.temp_code_to_string,
-            cnv.string_to_temp_code,
-        ),
-        "timer_target_temp_water": (
-            cnv.temp_code_to_string,
-            cnv.string_to_temp_code,
-        ),
-        "timer_active": (
-            cnv.bool_to_int,
-            cnv.int_to_bool,
-        ),
-        "timer_start_minutes": (int, int,),
-        "timer_start_hours": (int, int,),
-        "timer_stop_minutes": (int, int,),
-        "timer_stop_hours": (int, int,),
-        "clock": (cnv.clock_to_string, None,),
+        "timer_target_temp_room": (cnv.temp_code_to_string, None),
+        "timer_target_temp_water": (cnv.temp_code_to_string, None),
+        "timer_active": (cnv.bool_to_int, None),
+        "timer_start_minutes": (int, None),
+        "timer_start_hours": (int, None),
+        "timer_stop_minutes": (int, None),
+        "timer_stop_hours": (int, None),
+        "clock": (cnv.clock_to_string, None,),  # See set_clock()
+        "clock_mode": (cnv.clock_mode_to_string, None),
         "display": (str, None),
         "aircon_on": (int, int)
     }
@@ -282,7 +269,7 @@ class InetboxApp:
               'el_power_level': [0, False, False], 'energy_mix': [1, False, False], 'current_temp_water': [0, False, False],
               'current_temp_room': [0, False, False], 'operating_status': [0, False, False], 'error_code': [0, False, False],
               'aircon_operating_mode': [0, False, False], 'aircon_vent_mode': [114, False, False],
-              'target_temp_aircon': [2990, False, False], 'aircon_on': [1, False, False]}
+              'target_temp_aircon': [2990, False, False], 'aircon_on': [1, False, False], 'clock': [0, False, False]}
 
     status_updated = False
 
@@ -304,6 +291,12 @@ class InetboxApp:
     # Send it anyway after this time in seconds, since there might be no report if the heater is off.
     FIRST_REPORT_TIMEOUT = 120
     first_poll = None  # Time of the first request received from the CP Plus
+
+    # Clock of the CP Plus
+    local_time    = time.localtime  # Function providing the local time, see clock.py
+    clock_request = None            # Time to be sent to the CP Plus: "now" or (hour, minute, second)
+    clock_sent    = None            # Last time sent until it is confirmed: (minutes, time.monotonic())
+    clock_time    = 0               # time.monotonic() of the last clock report
 
     def __init__(self, debug, reflect = False):
         # when requested, set logger to debug level
@@ -434,7 +427,62 @@ class InetboxApp:
                     del self.pending[key]
                 else:
                     self.status[key] = [self.pending[key], False, True]
+        if "clock" in parsed_status_buffer:
+            self._clock_received(parsed_status_buffer["clock"][0])
         log.debug(f"Update: {parsed_status_buffer}")
+
+
+    # Set the clock of the CP Plus: hh:mm, hh:mm:ss or now
+    def set_clock(self, value):
+        self.clock_request = "now" if value == "now" else cnv.string_to_time(value)
+        self.upload_wait = 3
+        if not self.clock_ready():
+            log.info("Waiting for the first clock report before setting the clock")
+
+
+    # The clock can only be set along with its display mode (12h or 24h), which has to be received before
+    def clock_ready(self):
+        return self.clock_request is not None and "clock_mode" in self.received
+
+
+    # Check whether the CP Plus has accepted the time
+    def _clock_received(self, clock):
+        self.clock_time = time.monotonic()
+        if self.clock_sent is None:
+            return
+        minutes, sent = self.clock_sent
+        age = self.clock_time - sent
+        if age < 3:
+            return # This report might have been prepared before
+        difference = ((clock & 0xFF) * 60 + (clock >> 8) - minutes - int(age / 60) + 720) % 1440 - 720
+        self.clock_sent = None
+        if abs(difference) <= 1:
+            log.info(f"Clock set: {cnv.clock_to_string(clock)}")
+        else:
+            log.warning(f"The CP Plus did not accept the time, its clock shows {cnv.clock_to_string(clock)}")
+
+
+    def _get_clock_buffer_for_writing(self):
+        if self.clock_request == "now":
+            now = self.local_time()
+            hour, minute, second = now.tm_hour, now.tm_min, min(now.tm_sec, 59)
+        else:
+            hour, minute, second = self.clock_request
+        self.clock_request = None
+        self.clock_sent = hour * 60 + minute, time.monotonic()
+
+        self.status["command_counter"] = [(self.status["command_counter"][0] + 1) % 0xFF, True, False]
+        # command counter, checksum, time, 3 unknown values of which the first two must be 1, display mode
+        data = bytes([self.status["command_counter"][0], 0, hour, minute, second, 1, 1, 0, self.received["clock_mode"]])
+        buffer = bytearray(self.STATUS_BUFFER_PREAMBLE + self.STATUS_BUFFER_HEADER_WRITE_CLOCK + data.ljust(26, b"\0"))
+        buffer[11] = calculate_checksum(buffer[self.STATUS_HEADER_CHECKSUM_START:])
+
+        s = [bytearray([0x03, 0x10, 0x29, 0xFA, 0x00, 0x1F, 0x00, 0x1E])]
+        s += [bytearray([0x03, 0x21 + i]) + buffer[i * 6:i * 6 + 6] for i in range(6)]
+        for q in s:
+            q.append(calculate_checksum(q))
+            log.debug(f"buffer for writing: {q.hex(' ')}")
+        return s
 
 
     # Check if the current value has been reported by the CP Plus
@@ -444,7 +492,7 @@ class InetboxApp:
 
     # Check if there are commands ready to be sent to the CP Plus
     def upload_ready(self):
-        if self.upload02_buffer:
+        if self.upload02_buffer or self.clock_ready():
             return True
         return bool(self.upload_buffer) and self.heater_ready()
 
@@ -635,6 +683,8 @@ class InetboxApp:
     def set_status(self, key, value):
         if key not in self.STATUS_CONVERSION_FUNCTIONS:
             raise Exception(f"Conversion function not defined - this key {key} isn't defined?")
+        if key == "clock":
+            return self.set_clock(value)
         if self.STATUS_CONVERSION_FUNCTIONS[key][1] is None:
             raise Exception("this key is read-only")
 #        log.info(f"Setting {key} to {value}")

@@ -239,11 +239,18 @@ def test_error_codes_with_two_bytes(box, error, text):
     assert box.status['error_code'] == text
 
 
-@pytest.mark.parametrize('identifier', [
-    ID_HEATER, ID_CLOCK, ID_COUNTER, ID_AIRCON,
-    pytest.param(ID_TIMER, marks=pytest.mark.xfail(strict=True, reason='inetboxapp.py: the timer fields exceed the '
-                 'length of the buffer, their actual positions are unknown (undocumented and not used)')),
-], ids=['heater', 'clock', 'counter', 'aircon', 'timer'])
+def test_timer(box):
+    """Example from the documentation of esphome-truma_inetbox: 8:00 to 9:00, 11 °C"""
+    data = frame('00 13 180b 0b00 0000 0000 0000 01 01 0000000000 0000 01 00 08 00 09')
+    assert cp_plus.checksum(cp_plus.PREAMBLE[6:] + ID_TIMER + b'\0\0' + data[2:]) == 0x13, 'typo in the example'
+    assert box.cp.transfer(ID_TIMER, data)
+    assert {k: v for k, v in box.publish().items() if k.startswith('timer')} == {
+        'timer_target_temp_room': '11.0', 'timer_target_temp_water': '0', 'timer_active': 1, 'timer_start_hours': 8,
+        'timer_start_minutes': 0, 'timer_stop_hours': 9, 'timer_stop_minutes': 0}
+
+
+@pytest.mark.parametrize('identifier', [ID_HEATER, ID_CLOCK, ID_COUNTER, ID_AIRCON, ID_TIMER],
+                         ids=['heater', 'clock', 'counter', 'aircon', 'timer'])
 def test_all_fields_are_transmitted(box, identifier):
     """A status buffer contains 26 bytes of data"""
     end = 0

@@ -9,6 +9,7 @@ pytest.importorskip('amqtt')
 pytest.importorskip('paho.mqtt')
 
 from conftest import fresh  # noqa: E402
+from cp_plus import ID_CLOCK  # noqa: E402
 from system import System, until  # noqa: E402
 
 
@@ -59,6 +60,42 @@ def test_change_at_the_panel(running):
     running.cp.set_panel(room=24.5, mode='high')
     running.mqtt.wait(target_temp_room='24.5', heating_mode='high')
     assert running.cp.requests == 0
+
+
+def test_set_clock(running):
+    """Uses the time zone of the configuration file"""
+    running.cp.reports.append((0, ID_CLOCK))
+    running.mqtt.wait(clock='20:29', clock_mode='24h')
+    before = time.gmtime()
+    running.mqtt.set('clock', 'now')
+    until(lambda: running.cp.clock_uploads)
+    hour, minute, _ = running.cp.clock_uploads[0]
+    deviation = (hour * 60 + minute - before.tm_hour * 60 - before.tm_min) % 1440
+    assert deviation in (330, 331), 'India: 5:30 h, no daylight saving time'
+    running.mqtt.wait(clock=f'{hour:02}:{minute:02}')
+
+
+def test_invalid_clock_configuration(system):
+    with open(system.config) as f:
+        config = f.read().replace('Asia/Kolkata\nsync = 0', 'Asia/Atlantis\nsync = 1')
+    with open(system.config, 'w') as f:
+        f.write(config)
+    system.start_broker()
+    system.start_service()
+    system.client().wait(alive='ON', target_temp_room='21.0')
+    assert 'Unknown time zone: Asia/Atlantis' in open(system.log('main')).read()
+
+
+def test_configuration_without_clock(system):
+    """Existing configuration files don't contain this section"""
+    with open(system.config) as f:
+        config = f.read()
+    with open(system.config, 'w') as f:
+        f.write(config.replace('[clock]\ntime_zone = Asia/Kolkata\nsync = 0\n', ''))
+    system.start_broker()
+    system.start_service()
+    system.client().wait(alive='ON', target_temp_room='21.0')
+    assert 'ERROR' not in open(system.log('main')).read()
 
 
 def test_invalid_commands_do_not_stop_the_service(running):

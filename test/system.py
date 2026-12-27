@@ -23,6 +23,9 @@ password = {password}
 topic    = {topic}
 [serial]
 device = {device}
+[clock]
+time_zone = Asia/Kolkata
+sync = 0
 [gui]
 switch_instance = 40
 indoor_instance = 30

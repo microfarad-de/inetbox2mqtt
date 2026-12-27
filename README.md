@@ -212,6 +212,11 @@ If your heater is off and you send a set command or use an input on the CP Plus,
 | `service/truma/control_status/#` |  | Subscribe to all status entries |
 | `service/truma/control_status/alive` | `ON`, `OFF` | Connection status |
 | `service/truma/control_status/clock` | `hh:mm` | CP Plus time |
+| `service/truma/control_status/clock_mode` | `24h`, `12h` | Display mode of the CP Plus clock |
+| `service/truma/control_status/timer_active` | `0`, `1` | CP Plus timer, `1` = active |
+| `service/truma/control_status/timer_start_hours`, `timer_start_minutes` | Number | Start time of the timer |
+| `service/truma/control_status/timer_stop_hours`, `timer_stop_minutes` | Number | Stop time of the timer |
+| `service/truma/control_status/timer_target_temp_room`, `timer_target_temp_water` | Temperature in °C | Target temperatures of the timer |
 | `service/truma/control_status/current_temp_room` | Temperature in °C | Current room temperature |
 | `service/truma/control_status/target_temp_room` | Temperature in °C (`0`, `5–30°C`) | Target room temperature |
 | `service/truma/control_status/current_temp_water` | Temperature in °C | Current water temperature |
@@ -223,7 +228,7 @@ If your heater is off and you send a set command or use an input on the CP Plus,
 | `service/truma/control_status/aircon_vent_mode` | `low`, `mid`, `high`, `night`, `auto` | Aircon ventilator mode |
 | `service/truma/control_status/target_temp_aircon` | Temperature in °C (`16–30°C`) | Target aircon temperature |
 | `service/truma/control_status/operating_status` | `Off`, `WARNING`, `start/cool down`, `On(5)`, `On(6)`, `On(7)` | Heater operating status |
-| `service/truma/control_status/error_code` | `0` = no error | Truma error codes, e.g. `7` = 230 V disconnected, `8` or `17` = gas interrupted |
+| `service/truma/control_status/error_code` | `0` = no error | Truma error codes, e.g. `407` = 230 V disconnected, `408`, `507`, `516` or `517` = gas interrupted |
 
 ### Set Topics
 
@@ -239,6 +244,7 @@ To set values, you must use the corresponding set topics. The list of set topics
 | `service/truma/set/aircon_operating_mode` | `off`, `vent`, `cool`, `hot`, `auto` | Set aircon operating mode |
 | `service/truma/set/aircon_vent_mode` | `low`, `mid`, `high`, `night`, `auto` | Set aircon ventilator mode |
 | `service/truma/set/target_temp_aircon` | Temperature in °C (`16–30°C`) | Set target aircon temperature |
+| `service/truma/set/clock` | `hh:mm`, `hh:mm:ss`, `now` | Set the CP Plus clock, `now` = local time of the Raspberry Pi |
 
 ### Usage Notes
 
@@ -247,6 +253,8 @@ Invalid commands, e.g. temperatures outside of the ranges above, are rejected an
 The status topics only show values reported by the CP Plus. A command is thus not reflected until the CP Plus has confirmed it, which usually takes between 5 and 20 seconds.
 
 Following a restart of the service, commands are held back until the first status report has been received from the CP Plus, but no longer than 2 minutes.
+
+The clock of the CP Plus is also set automatically, e.g. for daylight saving time. Specify your `time_zone` in the section `[clock]` of the configuration file, or set `sync = 0` to disable this function. The clock is set if it deviates by at least 2 minutes, but no more than once per hour. Before doing so, the time of the Raspberry Pi is verified using an NTP server, as it might be wrong after booting without an internet connection. Whether the CP Plus has accepted the time is written to `/var/log/inetbox2mqtt/current`.
 
 To switch on the room heating, you must set `target_temp_room` to at least `5` and `heating_mode` to `eco` or `high`. These commands should be sent immediately after one another.
 

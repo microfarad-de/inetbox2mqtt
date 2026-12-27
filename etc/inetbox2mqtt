@@ -12,6 +12,15 @@ topic    =
 #device = /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_00000000-if00-port0
 device = /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0
 
+[clock]
+# Time zone used for setting the clock of the CP Plus, e.g. Europe/Berlin, default: time zone of
+# the system, which is always UTC on Venus OS
+time_zone  = Europe/Berlin
+# Set the clock of the CP Plus automatically if it deviates by at least 2 minutes (0|1)
+# Verifies the system time using the NTP server before setting the clock
+sync       = 1
+ntp_server = pool.ntp.org
+
 [gui]
 # Unique numbers (VRM instances) of the devices created by truma-gui, change them
 # if they are already used by another switch or temperature sensor

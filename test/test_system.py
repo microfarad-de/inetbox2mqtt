@@ -145,10 +145,10 @@ def test_accepted_without_report(running):
 
 def test_heater_error_becomes_an_alarm(running):
     gui, active, cleared = running.gui, (1, 1, 0), (1, 0, 1)
-    running.cp.set_panel(error=17)
+    running.cp.set_panel(error=0x0511)      # 517, the CP Plus transmits 5 and 17 as separate bytes
     until(lambda: gui.status() == 'Gas interrupted!')
     until(lambda: gui.notification(0) == ('Gas interrupted!', *active))
-    running.cp.set_panel(error=7)
+    running.cp.set_panel(error=0x0407)      # Confirmed by a real heater without shore power
     until(lambda: gui.notification(0) == ('Gas interrupted!', *cleared) and gui.notification(1) == ('230V disconnect!', *active))
     # Resolved while truma-gui is not running
     running.stop('gui')

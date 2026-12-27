@@ -425,8 +425,8 @@ def test_errors():
     assert s.field is None                             # Not known yet
     s.status(error_code='0')
     assert s.field == 'OK' and s.notified() == []
-    for code, text in (('17', 'Gas interrupted!'), ('7', '230V disconnect!'), ('8', 'Gas interrupted!'),
-                       ('112', 'Error code: 112')):
+    for code, text in (('517', 'Gas interrupted!'), ('407', '230V disconnect!'), ('408', 'Gas interrupted!'),
+                       ('112', 'Error code: 112'), ('207', 'Error code: 207')):
         for _ in range(3):                             # Reported repeatedly
             s.status(error_code=code)
             s.wait(20)
@@ -435,7 +435,7 @@ def test_errors():
     assert s.field == 'OK' and s.notified() == [None]  # Cleared
     s.wait(100)
     assert s.notified() == []
-    s.status(error_code='17')                          # Occurs again
+    s.status(error_code='517')                          # Occurs again
     assert s.notified() == ['Gas interrupted!']
     s.status(error_code='x')
     assert s.field == 'Gas interrupted!' and s.sent == []
@@ -443,19 +443,19 @@ def test_errors():
 
 def test_error_present_at_startup():
     s = Sim()
-    s.status(error_code='17')
+    s.status(error_code='517')
     s.start()
     assert s.field == 'Gas interrupted!' and s.notified() == ['Gas interrupted!']
 
 
 def test_connection_lost():
     s = Sim().start()
-    s.status(error_code='17')
+    s.status(error_code='517')
     s.notified()
     s.status(alive='OFF')                              # Short interruption
     assert s.field == 'Connection lost!'
     s.wait(hd.DISCONNECT_TIME - 1, alive=False)
-    s.status(alive='ON', error_code='17')
+    s.status(alive='ON', error_code='517')
     s.wait(100)
     assert s.field == 'Gas interrupted!' and s.notified() == []
     s.wait(hd.ALIVE_TIMEOUT + hd.DISCONNECT_TIME + 1, alive=False)
@@ -468,13 +468,13 @@ def test_connection_lost():
     s.status(alive='ON', error_code='0')
     assert s.field == 'OK' and s.notified() == [None]
     s.wait(hd.ALIVE_TIMEOUT + hd.DISCONNECT_TIME + 1, alive=False)
-    s.status(alive='ON', error_code='7')               # Back with an error
+    s.status(alive='ON', error_code='407')             # Back with an error
     assert s.notified() == ['Connection lost!', None, '230V disconnect!']
 
 
 def test_connection_lost_during_error():
     s = Sim().start()
-    s.status(error_code='17')
+    s.status(error_code='517')
     s.h.on_mqtt_lost()
     s.wait(10, alive=False)
     s.status(alive='ON')

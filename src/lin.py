@@ -157,6 +157,12 @@ class Lin:
 #         self.prepare_tl_response(bytes.fromhex("03 25 00 00 00 00 00 00 d7".replace(" ","")))
 #         self.prepare_tl_response(bytes.fromhex("03 26 00 00 00 00 00 00 d6".replace(" ","")))
 
+        # The clock is only set after all other commands have been sent
+        is_clock = not (self.app.upload_buffer and self.app.heater_ready()) and not self.app.upload02_buffer and self.app.clock_ready()
+        if is_clock:
+            log.debug("clock to be generated")
+            self.cmd_buf = self.app._get_clock_buffer_for_writing()
+
         if self.app.upload_buffer and self.app.heater_ready():
             log.debug("heater_status to be generated")
             self.cmd_buf = self.app._get_status_buffer_for_writing()
@@ -173,6 +179,8 @@ class Lin:
         self.d8_alive = True
         for i in self.cmd_buf:
             self.prepare_tl_response(i)
+        if is_clock:
+            self.cmd_buf = {} # Never send the same time again
         self.updates_to_send = False
         if p.startswith("_"): return
         log.debug(p)

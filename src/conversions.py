@@ -181,6 +181,19 @@ def string_to_aircon_operating_mode(string):
     else:
         raise ValueError(f"Invalid aircon operating mode: {string}")
 
+# hh:mm or hh:mm:ss, return (hour, minute, second)
+def string_to_time(string):
+    fields = string.strip().split(":")
+    if len(fields) not in (2, 3) or not all(f.isascii() and f.isdigit() and len(f) <= 2 for f in fields):
+        raise ValueError(f"Invalid time: {string} (allowed: hh:mm, hh:mm:ss, now)")
+    hour, minute, second = [int(f) for f in fields] + [0] * (3 - len(fields))
+    if hour > 23 or minute > 59 or second > 59:
+        raise ValueError(f"Invalid time: {string} (allowed: hh:mm, hh:mm:ss, now)")
+    return hour, minute, second
+
+def clock_mode_to_string(clock_mode):
+    return {0: "24h", 1: "12h"}.get(clock_mode, f"UNKNOWN ({clock_mode})")
+
 def clock_to_string(clock):
     m = int(clock / 256)
     h = int(clock - (m * 256))
