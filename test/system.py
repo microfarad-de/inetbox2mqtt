@@ -98,6 +98,9 @@ class Proxy:
         try:
             while data := source.recv(4096):
                 target.sendall(data)
+        except OSError:
+            pass    # Reset, e.g. because the program has been killed
+        try:
             target.shutdown(socket.SHUT_WR)
         except OSError:
             pass

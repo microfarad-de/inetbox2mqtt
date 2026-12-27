@@ -66,7 +66,7 @@ class Venus:
 
     def add_repository(self, name='data/inetbox2mqtt'):
         shutil.copytree(ROOT, self.path(name), symlinks=True,
-                        ignore=lambda d, names: {'.git', 'test', 'doc'} & set(names) if d == ROOT else set())
+                        ignore=lambda d, names: {'.git', '.venv', 'test', 'doc'} & set(names) if d == ROOT else set())
 
     def run(self, *command):
         binds = [x for d in ('data', 'opt', 'service', 'etc', 'var', 'run', 'fake') for x in ('--bind', self.path(d), '/' + d)]

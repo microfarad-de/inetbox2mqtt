@@ -134,7 +134,7 @@ class Lin:
         # preamble "00 1E 00 00 0x22 0xFF 0xFF 0x54 0x01"
         # buffer id (2 bytes)
         buf = bytes([])
-        for i in range(5):
+        for i in range(6):
             buf += self.cpp_in_buffer[i]
         #print(buf.hex("+"))
         if buf[:8] != self.BUFFER_PREAMBLE:

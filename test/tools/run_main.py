@@ -14,6 +14,7 @@ import main  # noqa: E402
 
 main.UPDATE_INTERVAL   = 0.3
 main.CONNECT_DELAY     = 0.5
+main.CONNECT_INTERVAL  = 0.5
 main.VALUE_DIR         = values
 lin.Lin.ALIVE_INTERVAL = 1
 

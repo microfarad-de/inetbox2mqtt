@@ -96,13 +96,17 @@ def test_login(system):
     assert stranger.values == {}, 'the broker accepts any password'
 
 
-@pytest.mark.xfail(strict=True, reason='main.py only tries once to establish the first connection')
 def test_broker_started_later(system):
     """As may happen upon boot"""
     system.start_service()
-    time.sleep(2)
+    time.sleep(3)
     system.start_broker()
-    system.client().wait(10, alive='ON', target_temp_room='21.0', heating_mode='eco')
+    client = system.client()
+    client.wait(alive='ON', target_temp_room='21.0', heating_mode='eco')
+    client.set('target_temp_room', '18')
+    client.wait(target_temp_room='18.0')
+    # Several attempts, but only a single message
+    assert open(system.log('main')).read().count('MQTT connection failed') == 1
 
 
 def test_broker_restarted(running):

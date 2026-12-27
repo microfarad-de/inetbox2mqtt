@@ -331,9 +331,12 @@ class MQTTProto:
         except:
             pass
         if self._sock is not None:
-            self._sock.close()
-            await self._sock.wait_closed()
-        self._sock = None
+            sock, self._sock = self._sock, None
+            try:
+                sock.close()
+                await sock.wait_closed()
+            except OSError:
+                pass # raised if the connection has been reset, must not prevent the reconnection
 
     def isconnected(self): self._sock is not None
 

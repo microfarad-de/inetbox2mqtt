@@ -86,9 +86,8 @@ def test_connection_closed():
     assert run('close')
 
 
-@xfail(reason='mqtt_async2.py: disconnect() fails if the connection has been reset, thus it never connects again')
 def test_connection_reset():
-    """The broker has crashed"""
+    """The broker has crashed. The client used to stay disconnected until the service was restarted."""
     assert run('reset')
 
 

@@ -6,7 +6,7 @@ import pytest
 
 import cp_plus
 from conftest import TEST
-from cp_plus import (ANSWER_FINALIZED, ANSWER_HEARTBEAT, ANSWER_IDLE, ANSWER_SCAN, FINALIZE, HEARTBEAT, ID_CLOCK,
+from cp_plus import (ANSWER_FINALIZED, ANSWER_HEARTBEAT, ANSWER_IDLE, ANSWER_SCAN, FINALIZE, HEARTBEAT, ID_AIRCON, ID_CLOCK,
                      ID_COUNTER, ID_HEATER, ID_TIMER, IDENTIFY, INITIALIZE, POLL, RESPONSE, SCAN, frame)
 
 
@@ -216,17 +216,21 @@ def test_status_with_missing_frame_is_ignored(box):
     assert 'clock' not in box.publish()
 
 
-@pytest.mark.xfail(strict=True, reason='lin.py drops the last frame, which contains the upper byte of the error code')
-@pytest.mark.parametrize('error, text', [(0x0207, '207'), (0x0511, '517')])
-def test_error_codes_above_255(box, error, text):
+@pytest.mark.parametrize('error, text', [(0x0207, '207'), (0x0511, '517'), (0x0100, '100'), (0x0011, '17')])
+def test_error_codes_with_two_bytes(box, error, text):
+    """The upper byte is located within the last frame, which used to be ignored"""
     box.start(error=error)
     assert box.status['error_code'] == text
 
 
-@pytest.mark.xfail(strict=True, reason='lin.py drops the last frame, which contains the timer settings')
-def test_timer(box):
-    payload = bytearray(26)
-    payload[21:26] = 1, 15, 6, 45, 21
-    box.cp.transfer(ID_TIMER, bytes(payload))
-    s = box.publish()
-    assert [s[f'timer_{k}'] for k in ('active', 'start_hours', 'start_minutes', 'stop_hours', 'stop_minutes')] == [1, 6, 15, 21, 45]
+@pytest.mark.parametrize('identifier', [
+    ID_HEATER, ID_CLOCK, ID_COUNTER, ID_AIRCON,
+    pytest.param(ID_TIMER, marks=pytest.mark.xfail(strict=True, reason='inetboxapp.py: the timer fields exceed the '
+                 'length of the buffer, their actual positions are unknown (undocumented and not used)')),
+], ids=['heater', 'clock', 'counter', 'aircon', 'timer'])
+def test_all_fields_are_transmitted(box, identifier):
+    """A status buffer contains 26 bytes of data"""
+    end = 0
+    for name, length, is_used, *_ in (v for _, v in sorted(box.app.STATUS_BUFFER_TYPES[identifier].items())):
+        end += length
+        assert not is_used or end <= 26, name

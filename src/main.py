@@ -66,6 +66,9 @@ UPDATE_INTERVAL = 10
 # Delay before connecting to the MQTT broker in seconds, ensures a successful connection after boot
 CONNECT_DELAY = 20
 
+# Interval between the attempts to establish the first connection to the MQTT broker in seconds
+CONNECT_INTERVAL = 5
+
 # Directory containing the current values for use by other scripts
 VALUE_DIR = "/tmp/truma"
 
@@ -177,6 +180,21 @@ async def lin_loop():
         await lin.wait_for_data(1) # The timeout ensures that the alive status gets updated
 
 
+# Establish the first connection to the MQTT broker, which might not be running yet
+# Afterwards, the MQTT client restores the connection by itself
+async def connect_mqtt():
+    error = None
+    while True:
+        try:
+            await connect.client.connect()
+            return
+        except OSError as e:
+            if str(e) != error:
+                error = str(e)
+                log.warning(f"MQTT connection failed, trying again: {error}")
+        await asyncio.sleep(CONNECT_INTERVAL)
+
+
 async def ctrl_loop():
     delete_files()
 
@@ -184,7 +202,7 @@ async def ctrl_loop():
     b=asyncio.create_task(lin_loop())
 
     await asyncio.sleep(CONNECT_DELAY)
-    asyncio.create_task(connect.client.connect())
+    c=asyncio.create_task(connect_mqtt())
 
     while True:
         await asyncio.sleep(10)
