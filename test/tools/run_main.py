@@ -21,7 +21,5 @@ lin.Lin.ALIVE_INTERVAL = 1
 # Same as in main.py
 w = connect.Connect(fn=os.path.relpath(config, connect.PROJECT_ROOT))
 w.rel_no = main.REL_NO
-# The port setting may be ignored, see test_port_setting. Each test needs its own port.
-w.mqtt_config.port = w.read_config().getint('mqtt', 'port')
 w.connect()
 main.run(w)

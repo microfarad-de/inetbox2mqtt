@@ -338,7 +338,7 @@ class MQTTProto:
             except OSError:
                 pass # raised if the connection has been reset, must not prevent the reconnection
 
-    def isconnected(self): self._sock is not None
+    def isconnected(self): return self._sock is not None
 
     # publish writes a publish message onto the current socket. It raises an OSError on failure.
     # If qos==1 then a pid must be provided.

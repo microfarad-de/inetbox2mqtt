@@ -10,14 +10,11 @@ import struct
 import sys
 
 try:
-    import pytest
     from conftest import fresh
-    xfail = lambda reason: pytest.mark.xfail(strict=True, reason=reason)
 except ImportError:  # Called directly
     sys.dont_write_bytecode = True
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../lib'))
     fresh = lambda name: [__import__(name)]
-    xfail = lambda reason: lambda function: function
 
 
 class Broker:
@@ -73,6 +70,7 @@ async def reconnects(how, timeout):
         broker.silent = broker.silent and broker.connections == before
         if broker.connections > before:
             return True
+    assert broker.pings >= 3, 'no pings'
     return False
 
 
@@ -91,13 +89,17 @@ def test_connection_reset():
     assert run('reset')
 
 
-@xfail(reason='mqtt_async2.py: isconnected() returns nothing, thus no pings are sent')
 def test_no_answer():
     """E.g. the network connection has been lost, only detected by means of pings"""
     assert run('silent')
 
 
+def test_idle_connection_is_kept():
+    """The broker answers the pings, thus there is no reason for connecting again"""
+    assert not run('idle')
+
+
 if __name__ == '__main__':
     print('Python', sys.version.split()[0])
-    for how in ('close', 'reset', 'silent'):
+    for how in ('close', 'reset', 'silent', 'idle'):
         print(f'{how}: connects again: {run(how)}')

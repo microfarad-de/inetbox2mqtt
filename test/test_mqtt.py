@@ -29,7 +29,6 @@ def running(system):
     return system
 
 
-@pytest.mark.xfail(strict=True, reason='connect.py reads and logs the port, but always uses the default of 1883')
 def test_port_setting(system):
     connect, = fresh('connect')
     w = connect.Connect(fn=os.path.relpath(system.config, connect.PROJECT_ROOT))

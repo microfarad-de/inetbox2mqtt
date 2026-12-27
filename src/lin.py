@@ -14,7 +14,7 @@
 # Same approach for the raw PID 0xD8. This corresponds to a PID 0x18
 # This module has been optimised for high performance.
 
-from tools import PIN_MAP
+from tools import PIN_MAP, calculate_checksum
 import inetboxapp
 import logging
 import time
@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 class Lin:
 
     ts_response_buffer = []
-    cpp_in_buffer = [bytes([]),bytes([]),bytes([]),bytes([]),bytes([]),bytes([])]
+    cpp_in_buffer = [] # Frames of the status buffer which is currently being received
     updates_to_send = False
     update_request = False
     cpp_buffer = {}
@@ -133,9 +133,7 @@ class Lin:
         # gather the transfered frames
         # preamble "00 1E 00 00 0x22 0xFF 0xFF 0x54 0x01"
         # buffer id (2 bytes)
-        buf = bytes([])
-        for i in range(6):
-            buf += self.cpp_in_buffer[i]
+        buf = b''.join(self.cpp_in_buffer)
         #print(buf.hex("+"))
         if buf[:8] != self.BUFFER_PREAMBLE:
             log.debug("buffer preamble doesn't match")
@@ -344,8 +342,16 @@ class Lin:
         buf_trans_id = bytes([0x00, 0x55, 0x3c, 0x03])
         if (line[:4]==buf_trans_id) and (line[4] in range(0x21, 0x27)):
 #            self.("Buffer-check:" + str(line.hex("-")))
-            self.cpp_in_buffer[line[4] - 0x21] = line[5:-1] # fill into buffer-segment
-#            log.debug(str(self.cpp_in_buffer[line[4] - 0x21].hex("*"))+ str(line[4] - 0x21))
+            # Only accept complete and undamaged buffers, otherwise wait for the next one
+            # The settings are sent back to the CP Plus along with each command, thus they must be correct
+            index = line[4] - 0x21
+            if index == 0:
+                self.cpp_in_buffer = []
+            if index != len(self.cpp_in_buffer) or calculate_checksum(line[3:-1]) != line[-1]:
+                log.debug(f"missing or damaged frame, buffer dropped < {line.hex(' ')}")
+                self.cpp_in_buffer = []
+                return
+            self.cpp_in_buffer.append(line[5:-1])
             if (line[4] == 0x26):
                 if (self.assemble_cpp_buffer()):
                     self.prepare_tl_str_response("03 01 fb ff ff ff ff ff 00", "_send ackn-response for buffer delivery") # ackn buffer-upload

@@ -106,6 +106,7 @@ class Connect():
             if cfg["mqtt"]["port"] != "":
                 port = int(cfg["mqtt"]["port"])
                 log.info(f"MQTT Port is switched to port: {port}")
+            self.mqtt_config.port     = port
             self.topic_root = cfg["mqtt"].get("topic", "").strip("/") or self.topic_root
             self.mqtt_config.clean     = True
             self.mqtt_config.keepalive = 60  # last will after 60sec off

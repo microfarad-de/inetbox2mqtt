@@ -192,28 +192,44 @@ def test_wrong_preamble_is_ignored(box):
     assert box.publish() == {}
 
 
-@pytest.mark.xfail(strict=True, reason='lin.py does not verify the checksum of received frames')
-@pytest.mark.parametrize('number', [3, 4, 5])
-def test_damaged_status_is_ignored(box, number):
-    box.start()
-
+def damaged(number, position):
+    """Change a single byte of a frame"""
     def damage(frames):
         bad = bytearray(frames[number])
-        bad[5] ^= 0x10
+        bad[position] ^= 0x10
         return [*frames[:number], bytes(bad), *frames[number + 1:]]
+    return damage
+
+
+@pytest.mark.parametrize('position', range(4, 12))
+@pytest.mark.parametrize('number', range(1, 7))
+def test_damaged_status_is_ignored(box, number, position):
+    box.start()
     before = dict(box.status)
-    box.cp.report(damage=damage)
+    assert not box.cp.report(damage=damaged(number, position)), 'must not be acknowledged'
     box.publish()
     assert box.status == before
+    box.cp.heater['room'] = 23
+    assert box.cp.report() and box.publish()['target_temp_room'] == '23.0'
 
 
-@pytest.mark.xfail(strict=True, reason='lin.py combines the frames of different status buffers if one is missing')
-def test_status_with_missing_frame_is_ignored(box):
+@pytest.mark.parametrize('number', range(1, 7))
+def test_status_with_missing_frame_is_ignored(box, number):
+    """The frame used to be taken from the preceding heater status"""
     box.start(room=20)
     box.cp.time = 9, 30
-    # The third frame gets lost, thus it would be taken from the preceding heater status
-    box.cp.report(ID_CLOCK, damage=lambda frames: [f for i, f in enumerate(frames) if i != 3])
+    assert not box.cp.report(ID_CLOCK, damage=lambda frames: [f for i, f in enumerate(frames) if i != number])
     assert 'clock' not in box.publish()
+    assert box.cp.report(ID_CLOCK) and box.publish()['clock'] == '09:30'
+
+
+def test_damaged_values_are_not_sent_to_the_heater(box):
+    """Each command contains all settings, they are taken from the last report"""
+    box.start(room=20, water=60)
+    box.cp.report(damage=damaged(4, 5))     # Target temperature of the water
+    box.set('heating_mode', 'high')
+    box.run(20)
+    assert box.cp.uploads and all((u['room'], u['mode'], u['water']) == (20, 'high', 60) for u in box.cp.uploads)
 
 
 @pytest.mark.parametrize('error, text', [(0x0207, '207'), (0x0511, '517'), (0x0100, '100'), (0x0011, '17')])
