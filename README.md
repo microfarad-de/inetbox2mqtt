@@ -92,7 +92,7 @@ Further details are provided in the [original inetbox2mqtt electrics guide](doc/
     - Install the services **inetbox2mqtt** and **truma-gui**
     - Create the symbolic link `/etc/inetbox2mqtt` to the configuration file
     - Prevent Venus OS from using the LIN bus adapter and from probing unknown serial devices
-    - Add [`gui-v2-keyboard.html`](etc/gui-v2-keyboard.html) to the web page of the Victron GUI V2, which prevents touch devices from opening the keyboard when tapping the temperature
+    - Add [`gui-v2-keyboard.html`](etc/gui-v2-keyboard.html) to the web page of the Victron GUI V2, which prevents touch devices from opening the keyboard when tapping the temperature and makes the -/+ buttons work after clicking it with a mouse
     - Add a call to itself to `/data/rcS.local`, which Venus OS executes upon every boot
 
     A Venus OS firmware update replaces the root file system and thus removes these changes, while the contents of `/data` are preserved. Calling the script upon every boot restores them automatically. It only changes what is missing, so it is safe to run it repeatedly. The output of the last boot is written to `/data/log/inetbox2mqtt-install.log`.

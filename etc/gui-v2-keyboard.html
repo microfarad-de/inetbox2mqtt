@@ -1,49 +1,102 @@
     <!-- inetbox2mqtt keyboard begin -->
     <script type="text/javascript">
-        // Don't open the virtual keyboard of touch devices when tapping the value between the -/+
-        // buttons of a number field. This applies to fields containing a number of up to two digits,
-        // e.g. a temperature. Other fields, such as names, IP addresses and PIN codes, are not affected.
-        // Qt copies the content of the field to a hidden <input> element before focusing it. Make this
-        // element read-only, as touch devices don't open the keyboard in this case.
+        // Number fields with -/+ buttons: while the cursor is in the field, the GUI doesn't apply the
+        // changes made by the buttons. This script only affects fields containing a number of up to two
+        // digits, e.g. a temperature, but not names, IP addresses and PIN codes.
+        // - Touch devices: tapping the number neither opens the virtual keyboard nor places the cursor
+        // - Mouse: the number can be edited, clicking a button applies it and removes the cursor
         // Inserted by /data/inetbox2mqtt/install.sh
         (function() {
-            if (!window.matchMedia('(pointer: coarse)').matches)
-                return;
+            const isNumber = value => /^\s*\d{1,2}\s*$/.test(value);
 
-            const property = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
-
-            function update(input, value) {
-                const last = input.lastValue || '';
-                input.lastValue = value;
-                // Don't close the keyboard while the user is typing, e.g. the first digits of a PIN
-                const typing = input.getRootNode().activeElement === input && !input.readOnly
-                        && Math.abs(value.length - last.length) <= 1;
-                if (!typing)
-                    input.readOnly = /^\s*\d{1,2}\s*$/.test(value);
-                if (input.readOnly)
-                    setTimeout(() => leave(input), 0);
-            }
-
-            // Leave the field right away, otherwise the GUI doesn't apply the changes made by the -/+
-            // buttons until another control is used. The Escape key keeps the value and removes the focus.
-            function leave(input) {
-                if (!input.readOnly || input.getRootNode().activeElement !== input)
-                    return;
+            function press(input, key) {
                 for (const type of ['keydown', 'keyup'])
                     input.dispatchEvent(new KeyboardEvent(type,
-                            { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true }));
+                            { key: key, code: key, bubbles: true, cancelable: true, composed: true }));
             }
 
-            Object.defineProperty(HTMLInputElement.prototype, 'value', {
-                configurable: true,
-                enumerable: property.enumerable,
-                get: property.get,
-                set: function(value) {
-                    if (this["data-qinputcontext"] !== undefined)
-                        update(this, String(value));
-                    property.set.call(this, value);
+            if (window.matchMedia('(pointer: coarse)').matches)
+                handleTouch();
+            else
+                handleMouse();
+
+            // The position of the buttons is unknown, but they are in the same row as the number. Thus,
+            // press Enter after a click in the row of the click that has placed the cursor.
+            function handleMouse() {
+                const ROW_HEIGHT = 45, MAX_MOVEMENT = 5, DOUBLE_CLICK_TIME = 500;
+                let down = null, last = null, field = null;
+
+                // Return the hidden <input> element used by Qt if the cursor is in a field
+                function focusedInput() {
+                    let element = document.activeElement;
+                    while (element && element.shadowRoot && element.shadowRoot.activeElement)
+                        element = element.shadowRoot.activeElement;
+                    return element && element["data-qinputcontext"] !== undefined ? element : null;
                 }
-            });
+
+                const position = input => input.style.left + ' ' + input.style.top;
+                const isNear = (a, b) => a && Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) <= MAX_MOVEMENT;
+
+                window.addEventListener('pointerdown', event => {
+                    down = event;
+                    if (!focusedInput())
+                        field = null;
+                }, true);
+
+                window.addEventListener('pointerup', event => {
+                    // Selecting text by dragging or by a double click
+                    const selecting = !isNear(down, event)
+                            || isNear(last, event) && event.timeStamp - last.timeStamp < DOUBLE_CLICK_TIME;
+                    last = event;
+                    if (event.button !== 0 || selecting)
+                        return;
+                    // Let the GUI handle the click first
+                    setTimeout(() => {
+                        const input = focusedInput();
+                        if (!input)
+                            field = null;
+                        else if (!field || field.position !== position(input))
+                            field = { position: position(input), y: event.clientY, isNumber: isNumber(input.value) };
+                        else if (field.isNumber && Math.abs(event.clientY - field.y) <= ROW_HEIGHT)
+                            press(input, 'Enter');
+                    }, 50);
+                }, true);
+            }
+
+            // Qt copies the content of the field to a hidden <input> element before focusing it. Make this
+            // element read-only, as touch devices don't open the keyboard in this case.
+            function handleTouch() {
+                const property = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+                function update(input, value) {
+                    const last = input.lastValue || '';
+                    input.lastValue = value;
+                    // Don't close the keyboard while the user is typing, e.g. the first digits of a PIN
+                    const typing = input.getRootNode().activeElement === input && !input.readOnly
+                            && Math.abs(value.length - last.length) <= 1;
+                    if (!typing)
+                        input.readOnly = isNumber(value);
+                    if (input.readOnly)
+                        setTimeout(() => leave(input), 0);
+                }
+
+                // Leave the field right away. The Escape key keeps the value and removes the focus.
+                function leave(input) {
+                    if (input.readOnly && input.getRootNode().activeElement === input)
+                        press(input, 'Escape');
+                }
+
+                Object.defineProperty(HTMLInputElement.prototype, 'value', {
+                    configurable: true,
+                    enumerable: property.enumerable,
+                    get: property.get,
+                    set: function(value) {
+                        if (this["data-qinputcontext"] !== undefined)
+                            update(this, String(value));
+                        property.set.call(this, value);
+                    }
+                });
+            }
         })();
     </script>
     <!-- inetbox2mqtt keyboard end -->
