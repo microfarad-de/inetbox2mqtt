@@ -225,8 +225,8 @@ class Sync:
         self.noon = box.clock.now
 
         def now():
-            seconds = int(12 * 3600 + box.clock.now - self.noon) % 86400
-            return time.struct_time((2027, 1, 1, seconds // 3600, seconds // 60 % 60, seconds % 60, 0, 1, 0))
+            days, seconds = divmod(int(12 * 3600 + box.clock.now - self.noon), 86400)
+            return time.struct_time((2027, 1, 1 + days, seconds // 3600, seconds // 60 % 60, seconds % 60, 0, 1 + days, 0))
         box.app.local_time = now
         self.sync = self.clock.ClockSync(box.app, now, 'server')
 
@@ -302,6 +302,54 @@ def test_drift(sync):
         sync.run(20)
         worst = max(worst, abs(sync.deviation()))
     assert 3 <= len(sync.box.cp.clock_uploads) <= 6 and worst < 45
+
+
+def at(sync, hour, minute, deviation=0):
+    """Continue at this time of day"""
+    sync.noon -= (hour - 12) * 3600 + minute * 60
+    sync.deviate(deviation)
+    sync.box.run(66)                # Until the next report
+
+
+@pytest.mark.parametrize('deviation', [0, 10, -10])
+def test_nightly_correction(sync, deviation):
+    """Once per night, regardless of the deviation"""
+    at(sync, 3, 20, deviation)
+    sync.run(8)
+    assert sync.box.cp.clock_uploads == [], 'not before 3:30'
+    sync.run(5)
+    assert len(sync.box.cp.clock_uploads) == 1 and abs(sync.deviation()) < 5
+    sync.run(90)
+    assert len(sync.box.cp.clock_uploads) == 1
+    sync.noon -= 22 * 3600 + 30 * 60    # Next night
+    sync.deviate(deviation)
+    sync.run(75)
+    assert len(sync.box.cp.clock_uploads) == 2 and abs(sync.deviation()) < 5
+
+
+def test_nightly_correction_without_internet(sync):
+    """Repeated until the connection is back, but not during the day"""
+    at(sync, 3, 25, 10)
+    sync.offset = OSError('no route')
+    sync.run(20)
+    assert sync.box.cp.clock_uploads == [] and sync.queries > 1
+    sync.offset = 0
+    sync.run(2)
+    assert len(sync.box.cp.clock_uploads) == 1
+
+
+def test_no_nightly_correction_during_the_day(sync):
+    """E.g. if the service is started after the period"""
+    at(sync, 4, 31, 10)
+    sync.run(60)
+    assert sync.queries == 0
+
+
+def test_nightly_correction_not_accepted(sync):
+    at(sync, 3, 25, 10)
+    sync.box.cp.behavior = 'ignore'
+    sync.run(120)
+    assert len(sync.box.cp.clock_uploads) == 1
 
 
 def test_wrong_system_time(sync):

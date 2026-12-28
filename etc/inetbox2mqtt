@@ -16,7 +16,8 @@ device = /dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0
 # Time zone used for setting the clock of the CP Plus, e.g. Europe/Berlin
 # Default: time zone selected in the Victron GUI
 time_zone  =
-# Set the clock of the CP Plus automatically if it deviates by at least 30 seconds (0|1)
+# Set the clock of the CP Plus automatically (0|1): every night at 3:30 and
+# whenever it deviates by at least 30 seconds
 # Verifies the system time using the NTP server before setting the clock
 sync       = 1
 ntp_server = pool.ntp.org

@@ -109,11 +109,13 @@ def ntp_offset(server, timeout=5):
     return seconds + fraction / 2**32 - 2208988800 - time.time()
 
 
-# Sets the clock of the CP Plus if it deviates from the local time
+# Sets the clock of the CP Plus every night, otherwise only if it deviates from the local time
 class ClockSync:
 
     CHECK_INTERVAL = 30    # Seconds
     MIN_DEVIATION  = 30    # Seconds
+    NIGHTLY_START  = 12600 # 3:30 in seconds since midnight, follows the changes of daylight saving time
+    NIGHTLY_PERIOD = 3600  # Try for that many seconds, e.g. without an internet connection
     RETRY_TIME     = 3600  # Wait in seconds if the CP Plus didn't accept the time
     MAX_REPORT_AGE = 65    # Seconds, the CP Plus reports its clock upon each change of the minute
     MAX_OFFSET     = 5     # Maximum deviation of the system time in seconds
@@ -121,6 +123,7 @@ class ClockSync:
     def __init__(self, app, now, server):
         self.app, self.now, self.server = app, now, server
         self.next_attempt = 0
+        self.nightly_done = None # Date of the last nightly correction
         self.error = None
 
     async def run(self):
@@ -151,7 +154,11 @@ class ClockSync:
             return
         if self.app.clock_accepted:
             self.next_attempt = 0 # E.g. allow changing the time zone right afterwards
-        if abs(deviation) < self.MIN_DEVIATION or time.monotonic() < self.next_attempt:
+        now = self.now()
+        date = now.tm_year, now.tm_yday
+        elapsed = now.tm_hour * 3600 + now.tm_min * 60 + now.tm_sec - self.NIGHTLY_START
+        nightly = 0 <= elapsed < self.NIGHTLY_PERIOD and date != self.nightly_done
+        if not nightly and abs(deviation) < self.MIN_DEVIATION or time.monotonic() < self.next_attempt:
             return
         # A Raspberry Pi doesn't have a battery-backed clock, thus its time might be wrong after booting
         offset = await asyncio.get_running_loop().run_in_executor(None, ntp_offset, self.server)
@@ -159,5 +166,7 @@ class ClockSync:
             raise ValueError(f"the system time deviates by {round(-offset)} s")
         self.error = None
         self.next_attempt = time.monotonic() + self.RETRY_TIME
-        log.info(f"The clock deviates by {deviation} s, setting it")
+        if nightly:
+            self.nightly_done = date
+        log.info(f"{'Nightly correction: ' if nightly else ''}The clock deviates by {deviation} s, setting it")
         self.app.set_clock("now")
