@@ -18,6 +18,7 @@
 # - While the heating is off, the room temperature is only remembered and sent when turning it on
 # - Errors are shown in the status field and as a notification of the GUI
 # - The controls are hidden while the heater is not connected
+# - The labels and error messages follow the language of the GUI (English or German), the log is in English
 # - D-Bus paths: https://github.com/victronenergy/venus/wiki/dbus#switch
 
 import configparser
@@ -25,6 +26,8 @@ import logging
 import os
 import sys
 import time
+
+from clock import VictronSetting
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..'))
 sys.path.insert(1, '/opt/victronenergy/dbus-systemcalc-py/ext/velib_python')
@@ -138,18 +141,72 @@ OUTPUTS = {
     'room':    ('Room temperature', TYPE_NUMERIC,
                 {'DimmingMin': TEMP_MIN, 'DimmingMax': TEMP_MAX, 'StepSize': 1, 'Unit': '/Temperature'}),
     'water':   ('Water (1 Eco, 2 Hot)', TYPE_STEPPED, {'DimmingMax': len(WATER_LEVELS)}),
-    'energy':  ('Energy', TYPE_DROPDOWN, {'Labels': list(ENERGY)}),
+    'energy':  ('Energy', TYPE_DROPDOWN, {}),
 }
+
+# Title of the card
+GROUP_TITLE = 'Heater'
+
+# Added to the title of a control if the heater didn't apply the new setting
+NOT_APPLIED = 'not applied'
 
 # D-Bus path and title of the status field, shown below the controls
 STATUS_PATH  = '/GenericInput/status'
 STATUS_TITLE = 'Status'
 
+# Translations of the above texts: {language code of the GUI: {English text: translation}}
+# A text is shown in English if its translation is missing
+TRANSLATIONS = {
+    'de': {
+        'Heater':                  'Heizung',
+        'Heating (1 Eco, 2 High)': 'Heizen (1 Eco, 2 High)',
+        'Room temperature':        'Raumtemperatur',
+        'Water (1 Eco, 2 Hot)':    'Warmwasser (1 Eco, 2 Hot)',
+        'Energy':                  'Energieart',
+        'Electric 1':              'Elektro 1',
+        'Electric 2':              'Elektro 2',
+        'not applied':             'nicht übernommen',
+        '230V disconnect!':        'Keine 230V!',
+        'Gas interrupted!':        'Gas unterbrochen!',
+        'Error code':              'Fehlercode',
+        'Connection lost!':        'Keine Verbindung!',
+    },
+}
+
+# Translations for the current language
+translations = {}
+
+
+# Set the language, returns True if the texts have to be updated
+def set_language(code):
+    global translations
+    previous, translations = translations, TRANSLATIONS.get(code, {})
+    return translations != previous
+
+
+# Translate a text, only the part preceding a colon if there is one, e.g. "Error code: 112"
+def tr(text):
+    text, colon, value = text.partition(': ')
+    return translations.get(text, text) + colon + value
+
+
+# Translated labels which don't depend on the state of the heater: {D-Bus path: label}
+def gui_labels():
+    labels = {'/CustomName': tr(GROUP_TITLE)}
+    for name, (label, *_) in OUTPUTS.items():
+        labels[f'/SwitchableOutput/{name}/Name'] = tr(label)
+        labels[f'/SwitchableOutput/{name}/Settings/Group'] = tr(GROUP_TITLE)
+    labels['/SwitchableOutput/energy/Settings/Labels'] = [tr(label) for label in ENERGY]
+    labels[f'{STATUS_PATH}/Name'] = tr(STATUS_TITLE)
+    labels[f'{STATUS_PATH}/Settings/CustomName'] = '\u200b' * len(OUTPUTS) + tr(STATUS_TITLE)
+    labels[f'{STATUS_PATH}/Settings/Group'] = tr(GROUP_TITLE)
+    return labels
+
 
 # The GUI always sorts the controls by their name. Invisible characters (zero width space) in front
 # of the name establish the above order, as they are sorted after the letters
 def gui_name(name, color=None, suffix=''):
-    label = OUTPUTS[name][0] + suffix
+    label = tr(OUTPUTS[name][0]) + suffix
     return '\u200b' * list(OUTPUTS).index(name) + (colored(label, color) if color else label)
 
 
@@ -248,7 +305,7 @@ class Heater:
             return gui_name(name, COLOR_PENDING)
         if name in self.results:
             success, _ = self.results[name]
-            return gui_name(name, COLOR_CONFIRMED) if success else gui_name(name, COLOR_FAILED, ': not applied')
+            return gui_name(name, COLOR_CONFIRMED) if success else gui_name(name, COLOR_FAILED, f': {tr(NOT_APPLIED)}')
         return gui_name(name)
 
     def refresh(self):
@@ -282,9 +339,9 @@ class Heater:
         if self.last_alive is None:
             self.show_status(None)
         elif not self.online:
-            self.show_status(ERROR_DISCONNECTED)
+            self.show_status(tr(ERROR_DISCONNECTED))
         else:
-            self.show_status(None if self.error is None else self.error_message())
+            self.show_status(None if self.error is None else tr(self.error_message()))
 
     def error_message(self):
         return ERRORS.get(self.error, ERROR_UNKNOWN.format(self.error)) if self.error else 'OK'
@@ -345,7 +402,8 @@ class Heater:
                 log.warning(f"Alarm: {alarm}")
             else:
                 log.info("Alarm cleared")
-            self.notify(alarm)
+            # An alarm keeps its language, as creating it again would also activate the buzzer again
+            self.notify(tr(alarm) if alarm else None)
 
     # A new setting has been confirmed or has failed. If a control has several settings, then
     # show the success once all of them are confirmed and don't let it hide a failure
@@ -634,10 +692,11 @@ def create_service(instance, on_input):
     service = VeDbusService(SERVICE_NAME, dbus.SystemBus(), register=False)
     # Always connected, the status field shows whether the heater is connected
     service.add_mandatory_paths(os.path.realpath(__file__), '1.0', 'MQTT', instance, 0, 'Truma CP Plus', '1.0', 0, 1)
-    service.add_path('/CustomName', 'Heater')
     service.add_path('/State', MODULE_CONNECTED)
+    for path, label in gui_labels().items():
+        service.add_path(path, label)
 
-    for name, (label, output_type, settings) in OUTPUTS.items():
+    for name, (_, output_type, settings) in OUTPUTS.items():
         base = f'/SwitchableOutput/{name}'
 
         def callback(path, value):
@@ -649,11 +708,9 @@ def create_service(instance, on_input):
         service.add_path(f'{base}/Dimming', None, writeable=True, onchangecallback=callback,
                          valuetype=float if output_type == TYPE_NUMERIC else int)
         service.add_path(f'{base}/Status', 0)
-        service.add_path(f'{base}/Name', label)
         service.add_path(f'{base}/Settings/Type', output_type)
         service.add_path(f'{base}/Settings/ValidTypes', 1 << output_type)
         service.add_path(f'{base}/Settings/CustomName', gui_name(name))
-        service.add_path(f'{base}/Settings/Group', 'Heater')
         service.add_path(f'{base}/Settings/ShowUIControl', 1)
         service.add_path(f'{base}/Settings/Adjustable', 0)
         for key, value in settings.items():
@@ -662,13 +719,10 @@ def create_service(instance, on_input):
     # Status field, the value selects one of the labels: 0=OK, 1=error message
     service.add_path(f'{STATUS_PATH}/Value', None)
     service.add_path(f'{STATUS_PATH}/Status', STATUS_OK)
-    service.add_path(f'{STATUS_PATH}/Name', STATUS_TITLE)
     service.add_path(f'{STATUS_PATH}/Settings/Type', TYPE_DISCRETE)
     service.add_path(f'{STATUS_PATH}/Settings/ValidTypes', 1 << TYPE_DISCRETE)
     service.add_path(f'{STATUS_PATH}/Settings/Labels', ['OK', ''])
     service.add_path(f'{STATUS_PATH}/Settings/PrimaryLabel', 'Truma')
-    service.add_path(f'{STATUS_PATH}/Settings/CustomName', '\u200b' * len(OUTPUTS) + STATUS_TITLE)
-    service.add_path(f'{STATUS_PATH}/Settings/Group', 'Heater')
     service.add_path(f'{STATUS_PATH}/Settings/ShowUIInput', 1)
     service.register()
     return service
@@ -750,6 +804,16 @@ def main():
             s['/Status']      = SENSOR_OK if connected else SENSOR_DISCONNECTED
             s['/Connected']   = int(connected)
 
+    get_language = VictronSetting('Language')
+
+    # Follow the language selected in the GUI, returns True if it has changed
+    def update_language():
+        try:
+            return set_language(get_language())
+        except (OSError, ValueError):
+            return False  # Keep the current language, e.g. while the settings are being written
+
+    update_language()
     notifier = Notifier(dbus.SystemBus())
     heater   = Heater(send, show, show_status, notifier.set)
     service  = create_service(instance, on_input)
@@ -780,6 +844,12 @@ def main():
         heater.on_timer()
         sensors.on_timer()
         notifier.update()
+        if update_language():
+            log.info(f"Language of the GUI: {get_language()}")
+            with service as s:
+                for path, label in gui_labels().items():
+                    s[path] = label
+            heater.refresh()
         return True
 
     client.on_connect    = on_connect

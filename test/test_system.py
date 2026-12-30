@@ -158,6 +158,40 @@ def test_heater_error_becomes_an_alarm(running):
     until(lambda: gui.status() == 'OK')
 
 
+def test_language(running):
+    """Selected in the GUI while truma-gui is running"""
+    gui, count = running.gui, 0
+
+    def labels():
+        output = '/SwitchableOutput/'
+        return [str(gui.get(p)) for p in ('/CustomName', f'{output}heating/Settings/Group', f'{output}water/Name',
+                                          '/GenericInput/status/Settings/Group')] \
+            + [re.sub(r'\u200b| <.*', '', gui.get(f'{output}room/Settings/CustomName'))] \
+            + [str(x) for x in gui.get(f'{output}energy/Settings/Labels')]
+
+    def select(language):
+        nonlocal count
+        count += 1
+        path = os.path.join(running.dir, 'settings.xml')
+        with open(path + '.new', 'w') as f:
+            f.write(f'<Settings><Gui>\n<Language type="s" default="en" silent="False">{language}</Language>\n</Gui></Settings>')
+        os.utime(path + '.new', (count, count))
+        os.rename(path + '.new', path)
+
+    english = ['Heater', 'Heater', 'Water (1 Eco, 2 Hot)', 'Heater', 'Room temperature',
+               'Gas', 'Electric 1', 'Electric 2', 'Mix 1', 'Mix 2']
+    assert labels() == english
+    select('de')
+    until(lambda: labels() == ['Heizung', 'Heizung', 'Warmwasser (1 Eco, 2 Hot)', 'Heizung', 'Raumtemperatur',
+                               'Gas', 'Elektro 1', 'Elektro 2', 'Mix 1', 'Mix 2'], what='German')
+    gui.select('energy', dbus.Int32(3))
+    until(lambda: (running.cp.heater['energy'], running.cp.heater['power']) == ('mix', 900))
+    select('fr')
+    until(lambda: labels() == english, what='English')
+    with open(running.log('gui')) as f:
+        assert f.read().count('Language of the GUI') == 2
+
+
 def test_heater_offline(running):
     running.cp.online = False
     until(lambda: running.gui.level('room') is None and running.gui.level('water') is None)

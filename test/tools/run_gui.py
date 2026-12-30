@@ -7,7 +7,10 @@ ROOT = os.path.abspath(os.environ.get('INETBOX_ROOT', os.path.join(TEST, '..')))
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.join(ROOT, 'src'), os.path.join(TEST, 'velib')]
 
+import clock      # noqa: E402
 import truma_gui  # noqa: E402
+
+clock.VICTRON_SETTINGS    = os.path.join(os.path.dirname(sys.argv[1]), 'settings.xml')
 
 truma_gui.CONFIG_FILE     = sys.argv[1]
 truma_gui.SELECT_DELAY    = 1

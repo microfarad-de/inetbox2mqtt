@@ -158,7 +158,7 @@ def test_victron_time_zone(monkeypatch, tmp_path):
         os.utime(settings, ns=(select.count, select.count))
         select.count += 1
     select.count = 1
-    get, now, fixed = clock.VictronTimeZone(), clock.local_clock(''), clock.local_clock('Asia/Kolkata')
+    get, now, fixed = clock.VictronSetting('TimeZone'), clock.local_clock(''), clock.local_clock('Asia/Kolkata')
     assert get() is None and now().tm_zone == time.localtime().tm_zone, 'other systems'
     select('Europe/Berlin')
     assert get() == 'Europe/Berlin' and now().tm_zone in ('CET', 'CEST')

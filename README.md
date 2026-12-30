@@ -136,6 +136,7 @@ If you already use [nastia-server](https://github.com/microfarad-de/nastia-serve
 - The color of the title shows whether the CP Plus has confirmed the new setting: orange = not confirmed yet, green = confirmed, red = not applied.
 - An error of the heater or a lost connection creates an alarm in the Victron GUI, which clears itself once the problem is resolved.
 - The controls are hidden while the heater is not connected.
+- The labels and error messages follow the language selected in the Victron GUI under **Settings > General**. German is supported, all other languages show the English texts.
 - The room and water temperatures are also available as the temperature sensors **Indoor** and **Water**, including the VRM portal.
 - **truma-gui** communicates with inetbox2mqtt via the [MQTT topics](#mqtt-topics) and uses the same configuration file. Its log is available by calling:
 

@@ -441,6 +441,60 @@ def test_errors():
     assert s.field == 'Gas interrupted!' and s.sent == []
 
 
+@pytest.fixture
+def german():
+    assert hd.set_language('de')
+    yield
+    hd.set_language('en')
+
+
+def test_language():
+    assert not hd.set_language('en') and not hd.set_language(None) and not hd.set_language('fr'), 'still English'
+    assert hd.set_language('de') and not hd.set_language('de')
+    assert hd.set_language('fr') and hd.tr('Room temperature') == 'Room temperature'
+
+
+def test_translations_are_complete():
+    """Apart from the texts which are the same in both languages"""
+    texts = {label for label, *_ in hd.OUTPUTS.values()} | set(hd.ENERGY) | set(hd.ERRORS.values()) \
+        | {hd.GROUP_TITLE, hd.STATUS_TITLE, hd.NOT_APPLIED, hd.ERROR_DISCONNECTED, hd.ERROR_UNKNOWN.split(':')[0]}
+    for language, translations in hd.TRANSLATIONS.items():
+        assert texts - set(translations) == {'Gas', 'Mix 1', 'Mix 2', 'Status'}, language
+        assert set(translations) <= texts, 'unused translation'
+
+
+def test_german(german):
+    s = Sim().start()
+    title = 'room/Settings/CustomName'
+    assert s.gui[title] == '\u200bRaumtemperatur <font color="#949494">19.4 °C</font>'
+    names = [s.gui[f'{n}/Settings/CustomName'] for n in hd.OUTPUTS]
+    assert [len(n) - len(n.lstrip('\u200b')) for n in names] == [0, 1, 2, 3], 'same order'
+    s.slide(25)
+    s.wait(GIVE_UP)
+    assert '>Raumtemperatur: nicht übernommen<' in s.gui[title]
+    for code, text in (('517', 'Gas unterbrochen!'), ('407', 'Keine 230V!'), ('112', 'Fehlercode: 112')):
+        s.status(error_code=code)
+        assert s.field == text and s.notified() == [text]
+    s.status(error_code='0')
+    assert s.field == 'OK' and s.notified() == [None]
+    s.wait(hd.ALIVE_TIMEOUT + hd.DISCONNECT_TIME + 1, alive=False)
+    assert s.field == 'Keine Verbindung!' and s.notified() == ['Keine Verbindung!']
+    s.status(alive='ON')
+    assert s.notified() == [None]
+
+
+def test_language_changed_during_an_alarm(german):
+    s = Sim().start()
+    s.status(error_code='517')
+    assert s.notified() == ['Gas unterbrochen!']
+    hd.set_language('en')
+    s.h.refresh()
+    s.wait(100)
+    assert s.field == 'Gas interrupted!' and s.notified() == [], 'the buzzer must not be activated again'
+    s.status(error_code='0')
+    assert s.notified() == [None]
+
+
 def test_error_present_at_startup():
     s = Sim()
     s.status(error_code='517')

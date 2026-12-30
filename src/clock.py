@@ -38,10 +38,11 @@ ZONE_DIR = "/usr/share/zoneinfo"
 VICTRON_SETTINGS = "/data/conf/settings.xml"
 
 
-# Return the time zone selected in the Victron GUI, None if this is not a Venus OS system
-class VictronTimeZone:
-    def __init__(self):
-        self.modified, self.zone = None, None
+# Return a setting of the Victron GUI, e.g. TimeZone, None if this is not a Venus OS system
+class VictronSetting:
+    def __init__(self, name):
+        self.name = name
+        self.modified, self.value = None, None
 
     def __call__(self):
         try:
@@ -50,11 +51,11 @@ class VictronTimeZone:
             return None
         if modified != self.modified:
             with open(VICTRON_SETTINGS, encoding="utf-8") as f:
-                match = re.search(r"<TimeZone\b[^>]*>([^<]+)</TimeZone>", f.read())
+                match = re.search(rf"<{self.name}\b[^>]*>([^<]+)</{self.name}>", f.read())
             if not match:
-                raise ValueError(f"No time zone found in {VICTRON_SETTINGS}")
-            self.modified, self.zone = modified, match[1].strip().strip("/")  # UTC is stored as /UTC
-        return self.zone
+                raise ValueError(f"No {self.name} found in {VICTRON_SETTINGS}")
+            self.modified, self.value = modified, match[1].strip().strip("/")  # UTC is stored as /UTC
+        return self.value
 
 
 # Return a function providing the local time
@@ -63,7 +64,7 @@ class VictronTimeZone:
 def local_clock(time_zone):
     if time_zone:
         check_time_zone(time_zone)
-    get_victron_zone = VictronTimeZone()
+    get_victron_zone = VictronSetting("TimeZone")
 
     def now():
         zone = time_zone or get_victron_zone()
