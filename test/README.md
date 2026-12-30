@@ -2,7 +2,7 @@
 
 Regression tests for inetbox2mqtt and truma-gui. No heater, CP Plus or Venus OS is required, as the CP Plus, the MQTT broker, the D-Bus and the file system of Venus OS are simulated.
 
-Run them on a Linux computer, not on the Venus OS device:
+Run them on a Linux computer, not on the Venus OS device. They also run on macOS, except for the ones requiring Linux, `test_system.py` and `test_install.py`:
 
 ```bash
 test/run                  # All tests, takes about a minute

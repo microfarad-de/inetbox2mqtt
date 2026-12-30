@@ -37,7 +37,11 @@ missing=""
 command -v dbus-daemon >/dev/null || missing="$missing dbus-daemon"
 command -v bwrap >/dev/null || missing="$missing bubblewrap"
 command -v busybox >/dev/null || missing="$missing busybox"
-[ -z "$missing" ] || echo "Some tests will be skipped, they require: sudo apt install$missing" >&2
+if [ "$(uname)" != "Linux" ]; then
+  echo "The tests of the Victron GUI on D-Bus and of install.sh require Linux, they might be skipped" >&2
+elif [ -n "$missing" ]; then
+  echo "Some tests will be skipped, they require: sudo apt install$missing" >&2
+fi
 
 # Don't create any files in the repository, also applies to the parallel processes
 export PYTHONDONTWRITEBYTECODE=1

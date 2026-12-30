@@ -79,18 +79,21 @@ class Proxy:
     """TCP connection between the programs under test and the broker, allows to interrupt it in a defined way"""
     def __init__(self, broker_port):
         self.broker_port, self.port = broker_port, free_port()
-        self.listener, self.connections = None, []
+        self.listening, self.thread, self.connections = False, None, []
 
     def open(self):
-        self.listener = socket.create_server(('127.0.0.1', self.port))
-        threading.Thread(target=self.accept, args=(self.listener,), daemon=True).start()
+        listener = socket.create_server(('127.0.0.1', self.port))
+        listener.settimeout(0.05)   # Only Linux allows interrupting accept() from another thread
+        self.listening = True
+        self.thread = threading.Thread(target=self.accept, args=(listener,), daemon=True)
+        self.thread.start()
 
     def accept(self, listener):
-        while True:
+        while self.listening:
             try:
                 client = listener.accept()[0]
-            except OSError:
-                return
+            except TimeoutError:
+                continue
             try:
                 broker = socket.create_connection(('127.0.0.1', self.broker_port))
             except OSError:
@@ -99,6 +102,7 @@ class Proxy:
             self.connections.append((client, broker))
             for pair in ((client, broker), (broker, client)):
                 threading.Thread(target=self.forward, args=pair, daemon=True).start()
+        listener.close()
 
     @staticmethod
     def forward(source, target):
@@ -113,10 +117,9 @@ class Proxy:
             pass
 
     def stop_listening(self):
-        if self.listener:
-            self.listener.shutdown(socket.SHUT_RDWR)
-            self.listener.close()
-            self.listener = None
+        self.listening = False
+        if self.thread:
+            self.thread.join(10)
 
     def close(self):
         """Refuse new connections and close the existing ones properly
