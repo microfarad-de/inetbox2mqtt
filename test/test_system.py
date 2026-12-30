@@ -94,6 +94,7 @@ def running(system):
 def test_values_are_shown(running):
     gui = running.gui
     until(lambda: gui.sensor('indoor') == (21.0, 1) and gui.sensor('water') == (50.0, 1))
+    assert [gui.get('/TemperatureType', f'temperature.{s}') for s in ('indoor', 'water')] == [3, 5], 'room, water heater'
     until(lambda: gui.status() == 'OK')
     assert (gui.level('heating'), gui.level('water'), gui.level('energy')) == (1, 0, 0)
     assert running.cp.requests == 0

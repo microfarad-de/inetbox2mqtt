@@ -46,7 +46,7 @@ SWITCH_INSTANCE = 40
 # {name: (label, MQTT key, Victron temperature type, configuration parameter, default instance)}
 SENSORS = {
     'indoor': ('Indoor', 'current_temp_room',  3, 'indoor_instance', 30),  # Type 3: room
-    'water':  ('Water',  'current_temp_water', 2, 'water_instance',  31),  # Type 2: generic
+    'water':  ('Water',  'current_temp_water', 5, 'water_instance',  31),  # Type 5: water heater, gauge up to 100°C
 }
 
 # Keep the last temperature during interruptions of up to this time in seconds
