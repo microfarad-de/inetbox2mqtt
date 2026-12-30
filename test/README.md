@@ -2,15 +2,15 @@
 
 Regression tests for inetbox2mqtt and truma-gui. No heater, CP Plus or Venus OS is required, as the CP Plus, the MQTT broker, the D-Bus and the file system of Venus OS are simulated.
 
-Run them on a Linux computer, not on the Venus OS device. Execute the following commands within the directory of this repository. The first two are only required once, they create the directory `.venv` containing the Python packages which are only used by the tests:
+Run them on a Linux computer, not on the Venus OS device:
 
 ```bash
-python3 -m venv --system-site-packages .venv
-.venv/bin/pip install -r test/requirements.txt
-
-.venv/bin/python -m pytest -n 4 test                                 # Everything, takes about a minute
-.venv/bin/python -m pytest test/test_lin.py test/test_commands.py    # A few seconds
+test/run                  # All tests, takes about a minute
+test/run -k test_lin      # Only one file, takes a few seconds
+test/run -v               # Print the name of each test
 ```
+
+The first call installs the Python packages listed in `requirements.txt` in a virtual environment, located in `~/.cache/inetbox2mqtt-test`. This requires an internet connection and the Debian package `python3-venv`. All options are passed to `pytest`.
 
 Tests are skipped if one of the following optional packages is missing (Debian names): `python3-dbus`, `python3-gi` and `dbus-daemon` for the Victron GUI, `bubblewrap` and `busybox` for the installation script.
 
@@ -35,7 +35,7 @@ Tests are skipped if one of the following optional packages is missing (Debian n
 
 ## Known Faults
 
-Tests of known faults are marked with `xfail` and the reason, use `pytest -rx` to list them. Currently, there are none. Once a fault has been fixed, its test is reported as failed until the mark is removed.
+Tests of known faults are marked with `xfail` and the reason, use `test/run -rx` to list them. Currently, there are none. Once a fault has been fixed, its test is reported as failed until the mark is removed.
 
 ## Limitations
 
@@ -47,5 +47,5 @@ Use `tools/record_lin.py` to record further traffic. All files within `traces/` 
 
 ```bash
 git worktree add /tmp/old <commit>
-INETBOX_ROOT=/tmp/old .venv/bin/python -m pytest test/test_lin.py test/test_commands.py
+INETBOX_ROOT=/tmp/old test/run -k "test_lin or test_commands"
 ```

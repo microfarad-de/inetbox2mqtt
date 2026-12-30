@@ -1,0 +1,46 @@
+#!/bin/sh
+#
+# Runs all regression tests, see README.md
+#
+# Usage: test/run [<pytest options>]
+#   -k <name>  only run the tests whose name or file contains this text, e.g. -k test_lin
+#   -v         print the name of each test
+#   -x         stop upon the first failure
+#
+# Exit code: 0 if all tests have passed
+
+if [ -d /opt/victronenergy ]; then
+  echo "Run the tests on a Linux computer, not on the Venus OS device" >&2
+  exit 1
+fi
+
+cd "$(dirname "$(readlink -f "$0")")/.." || exit 1
+
+# Virtual environment, located outside of the repository, as it must not be synchronized with other computers
+VENV="${XDG_CACHE_HOME:-$HOME/.cache}/inetbox2mqtt-test"
+
+# Install the Python packages upon the first call and whenever the list has changed
+if [ ! -f "$VENV/installed" ] || [ test/requirements.txt -nt "$VENV/installed" ]; then
+  echo "Installing the Python packages for the tests in $VENV"
+  python3 -m venv --system-site-packages "$VENV" &&
+    "$VENV/bin/pip" install -q -r test/requirements.txt &&
+    touch "$VENV/installed" || {
+      echo "Failed. On Debian, this requires: sudo apt install python3-venv" >&2
+      exit 1
+    }
+fi
+
+# These can't be installed within the virtual environment
+missing=""
+"$VENV/bin/python" -c "import dbus" 2>/dev/null || missing="$missing python3-dbus"
+"$VENV/bin/python" -c "import gi" 2>/dev/null || missing="$missing python3-gi"
+command -v dbus-daemon >/dev/null || missing="$missing dbus-daemon"
+command -v bwrap >/dev/null || missing="$missing bubblewrap"
+command -v busybox >/dev/null || missing="$missing busybox"
+[ -z "$missing" ] || echo "Some tests will be skipped, they require: sudo apt install$missing" >&2
+
+# Don't create any files in the repository, also applies to the parallel processes
+export PYTHONDONTWRITEBYTECODE=1
+
+# -rs: list the skipped tests
+exec "$VENV/bin/python" -m pytest -q -rs -n 4 test "$@"

@@ -91,7 +91,11 @@ class Proxy:
                 client = listener.accept()[0]
             except OSError:
                 return
-            broker = socket.create_connection(('127.0.0.1', self.broker_port))
+            try:
+                broker = socket.create_connection(('127.0.0.1', self.broker_port))
+            except OSError:
+                client.close()      # The broker has been stopped in the meantime, e.g. at the end of a test
+                continue
             self.connections.append((client, broker))
             for pair in ((client, broker), (broker, client)):
                 threading.Thread(target=self.forward, args=pair, daemon=True).start()
